@@ -1,0 +1,51 @@
+# feature-brief and feature-debrief
+
+Two agent skills that keep you in charge of code an AI agent writes for you.
+
+- **`feature-brief`** runs *before* the build. The agent asks you four questions — what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice — then writes a short brief with the scope for this version. You answer in your own words; the agent does not answer for you.
+- **`feature-debrief`** runs *after* the build. The agent tells you what your request missed, lists every decision and assumption it made, reports what changed and how it was checked, and ends with a quiz on how the feature behaves, so you actually understand the code you now own.
+
+They work on their own, and better together: the debrief checks the finished work against the brief.
+
+## Why
+
+When an agent writes the code, two things go wrong. Before the build, the request is half thought through, so the agent fills the gaps with its own guesses. After the build, you own code you did not write line by line and may not understand. The brief fixes the first problem and the debrief fixes the second.
+
+## Install
+
+With the [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add ManavJain709/feature-brief-skills
+```
+
+Or copy the folders by hand into your agent's skills directory:
+
+```sh
+git clone https://github.com/ManavJain709/feature-brief-skills
+cp -r feature-brief-skills/skills/* ~/.claude/skills/   # Claude Code
+```
+
+For other agents (Cursor, Codex, and others that read `SKILL.md`), copy `skills/feature-brief` and `skills/feature-debrief` into that agent's skills folder.
+
+## Use
+
+The skills trigger on their own: the brief when you ask for a new feature, and the debrief when a non-trivial change is done. You can also call them directly:
+
+```
+/feature-brief add a waitlist when an event is full
+/feature-debrief
+```
+
+Say "skip" or "just build it" to skip the brief.
+
+### What the debrief contains
+
+1. **What you may have missed**: edge cases, missing states (loading, empty, error), missing flows, and product questions nobody answered, each with a concrete fix.
+2. **Decisions and assumptions**: every choice the agent made for you, with the main alternative, and every assumption marked verified or unverified.
+3. **Change report**: summary, before → after, files changed, how it works, what was and wasn't tested, risks.
+4. **Quiz**: 5–8 questions about how the feature behaves — what happens when a request fails halfway, how the system makes sure something can't happen, why it was built this way. No questions about function or file names. Reply with your answers and the agent grades them.
+
+## License
+
+MIT
