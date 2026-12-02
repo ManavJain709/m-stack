@@ -1,9 +1,10 @@
-# feature-brief and feature-debrief
+# feature-brief, feature-debrief, and stack-prs
 
-Two agent skills that keep you in charge of code an AI agent writes for you.
+Agent skills that keep you in charge of code an AI agent writes for you.
 
 - **`feature-brief`** runs *before* the build. The agent asks you four questions — what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice — then writes a short brief with the scope for this version. You answer in your own words; the agent does not answer for you.
 - **`feature-debrief`** runs *after* the build. The agent tells you what your request missed, lists every decision and assumption it made, reports what changed and how it was checked, and ends with a quiz on how the feature behaves, so you actually understand the code you now own.
+- **`stack-prs`** runs *before review*. It turns one big PR or branch into a stack of small PRs: migration, contracts, shared helpers, then an API → web → mobile chain for each flow, then docs. It checks each dependency, builds one slice at a time with your approval, and checks that the final stack matches the original change exactly.
 
 They work on their own, and better together: the debrief checks the finished work against the brief.
 
@@ -26,7 +27,7 @@ git clone https://github.com/ManavJain709/feature-brief-skills
 cp -r feature-brief-skills/skills/* ~/.claude/skills/   # Claude Code
 ```
 
-For other agents (Cursor, Codex, and others that read `SKILL.md`), copy `skills/feature-brief` and `skills/feature-debrief` into that agent's skills folder.
+For other agents (Cursor, Codex, and others that read `SKILL.md`), copy the folders under `skills/` into that agent's skills folder.
 
 ## Use
 
@@ -35,6 +36,7 @@ The skills trigger on their own: the brief when you ask for a new feature, and t
 ```
 /feature-brief add a waitlist when an event is full
 /feature-debrief
+/stack-prs break up this branch
 ```
 
 Say "skip" or "just build it" to skip the brief.
