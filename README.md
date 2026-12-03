@@ -4,7 +4,7 @@ Agent skills that keep you in charge of code an AI agent writes for you.
 
 - **`feature-brief`** runs *before* the build. The agent asks you four questions — what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice — then writes a short brief with the scope for this version. You answer in your own words; the agent does not answer for you.
 - **`feature-debrief`** runs *after* the build. The agent tells you what your request missed, lists every decision and assumption it made, reports what changed and how it was checked, and ends with a quiz on how the feature behaves, so you actually understand the code you now own.
-- **`stack-prs`** runs *before review*. It turns one big PR or branch into a stack of small PRs: migration, contracts, shared helpers, then an API → web → mobile chain for each flow, then docs. It checks each dependency, builds one slice at a time with your approval, and checks that the final stack matches the original change exactly.
+- **`stack-prs`** runs *before review*. It turns one big PR or branch into a stack of PRs where each PR does one thing: prep refactors, migration, contracts, then one PR per user action (API and UI together when that stays simple, split when it doesn't), then docs. Size is a warning sign, not the rule. It checks each dependency, builds one slice at a time with your approval, and checks that the final stack matches the original change exactly.
 
 They work on their own, and better together: the debrief checks the finished work against the brief.
 
