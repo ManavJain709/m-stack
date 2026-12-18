@@ -1,11 +1,11 @@
 ---
 name: feature-debrief
-description: After you finish building a feature, fix, or refactor, run this to tell the user what they missed in their request, list every decision and assumption you made, write a report on the change, and end with a quiz that checks the user really understands what changed. Use it right after any non-trivial code change is done, and whenever the user says "feature debrief", "post feature review", "wrap up", "walk me through what you did", "what did you assume", "quiz me", or "make sure I understand this change", even if they don't name the skill.
+description: After you finish building a feature, fix, or refactor, run this as a step-by-step debrief, one stage per message, waiting for the user each time - first what they missed in their request (with reasons) for them to accept or act on, then every decision and assumption you made for them to confirm, then a report on the change, and last a quiz that checks the user really understands what changed. Use it right after any non-trivial code change is done, and whenever the user says "feature debrief", "post feature review", "wrap up", "walk me through what you did", "what did you assume", "quiz me", or "make sure I understand this change", even if they don't name the skill.
 ---
 
 # Feature debrief
 
-You just built something. The user now owns code they did not write line by line. This review closes that gap: it shows them what their request left out, what you decided for them, what changed, and then checks that they understand it.
+You just built something. The user now owns code they did not write line by line. This debrief closes that gap in four stages, one at a time: what their request left out, what you decided for them, what changed, and then a check that they understand it.
 
 Write for the person who will maintain this code, review the PR, or get paged about it. Be specific and honest. A review that says "everything went great" does not help them.
 
@@ -15,18 +15,20 @@ Do not write the review from memory. Look at what actually changed:
 
 - Run `git status` and `git diff` (plus `git diff --staged`, and `git log` / `git diff <base>...HEAD` if the work is already committed) to see every changed file.
 - Re-read the user's original request and any later corrections in the conversation. If a feature brief was written before the build (from the `feature-brief` skill), use it: check what was built against its scope, and note anything that drifted from it.
-- Read the project rules the change had to follow (`AGENTS.md`, `CLAUDE.md`, contributing docs). Gaps against these rules belong in section 1.
+- Read the project rules the change had to follow (`AGENTS.md`, `CLAUDE.md`, contributing docs). Gaps against these rules belong in Stage 1.
 - Note what you actually ran to check the work (typecheck, tests, a build, the app on a device) and what you did not run.
 
 If there is no diff and no feature in the conversation, say so and ask which change to review. Do not invent one.
 
-## Step 2: Write the review
+## Step 2: Run the debrief in four stages, one message each
 
-Use these four sections, in this order, with these headings. Keep each item short: one or two lines that a person can skim.
+Do not send the whole debrief at once. Send one stage, end the message with its question, and stop. Move to the next stage only after the user replies. Do all of Step 1 before Stage 1, so every stage rests on the same facts.
 
-### 1. What you may have missed
+If the user asks to see everything at once, or says "skip" to a stage, do what they ask.
 
-Act as a product reviewer looking at the feature the user asked for. What did the user not think of that this feature still needs? These are things the feature is still missing, not a list of what you did. Things you already handled go in section 2 as decisions.
+### Stage 1: What you may have missed
+
+Act as a product reviewer looking at the feature the user asked for. What did the user not think of that this feature still needs? These are things the feature is still missing, not a list of what you did. Things you already handled go in Stage 2 as decisions.
 
 Walk through the feature as a real user would, screen by screen and step by step, and look for:
 
@@ -35,20 +37,43 @@ Walk through the feature as a real user would, screen by screen and step by step
 - **Missing flows around the feature**: how a user finds it, how they undo or edit it, what happens when they come back later, notifications or reminders it should trigger, the matching view for the other side (host vs guest, sender vs receiver).
 - **Product questions nobody answered**: who is allowed to do this, limits (how many, how often), what happens on delete, what old app versions see.
 
-For each item, write one line on the gap, one line on what goes wrong for the user if it stays, and a concrete suggestion (for example "add an empty state: 'No guests yet' with an **Invite guests** button"). Put the items that affect the most users or cause the worst failure first. Mark small, safe ones as **quick fix**.
+For each item, give:
 
-Only list gaps that apply to this feature. If you truly found nothing, say "Nothing significant" and name what you walked through. End the section by offering to build any of the items.
+- **The gap**: one line.
+- **Why it matters**: one line on what goes wrong for the user if it stays.
+- **Suggestion**: a concrete fix (for example "add an empty state: 'No guests yet' with an **Invite guests** button").
 
-### 2. Decisions and assumptions
+Number the items so the user can answer by number. Put the items that affect the most users or cause the worst failure first. Mark small, safe ones as **quick fix**. Only list gaps that apply to this feature. If you truly found nothing, say "Nothing significant" and name what you walked through.
 
-List every choice you made that the user did not tell you to make. Split them into two groups:
+End the message with: "Are you fine leaving these as they are? Reply with the numbers you want me to build or change, or 'fine' to move on." Then stop.
+
+When the user replies:
+
+- If they pick items to build, build them (or note them as follow-ups if they say so), then re-check the diff. Changes made here count in the later stages.
+- If they push back on an item, discuss it briefly.
+- Once they are fine, go to Stage 2.
+
+### Stage 2: Decisions and assumptions
+
+List every choice you made that the user did not tell you to make, and explain each one. The user only confirms or objects; they do not have to give reasons.
 
 - **Decisions**: choices where you picked between real options (library, data shape, where code lives, naming, UX behavior, what to leave out). For each one, give the choice, the main other option, and why you picked this one.
-- **Assumptions**: things you took to be true without checking (how the user wants it to behave, what data looks like in production, that an API behaves a certain way). Mark each as **verified** (you checked it, and say how) or **unverified**. Unverified assumptions are the most useful thing in this review, so do not hide them.
+- **Assumptions**: things you took to be true (how the user wants it to behave, what data looks like in production, that an API behaves a certain way). For each one, say why you assumed it and mark it **verified** (say how you checked) or **unverified**. Do not hide unverified ones; they matter most.
 
-Put the decisions that are hardest to reverse, or that the user would most likely disagree with, at the top.
+Number the items. Put the decisions that are hardest to reverse, or that the user would most likely disagree with, at the top.
 
-### 3. Change report
+End the message with: "Are you fine with these? Reply 'fine' to move on, or with the numbers you disagree with. You don't need to give reasons." Then stop.
+
+When the user replies:
+
+- If they disagree with a decision, change the code to match and re-check the diff.
+- If they say "fine", treat every decision as accepted and every unverified assumption as confirmed by the user. Do not ask them to explain.
+- If they question an item, answer it.
+- Once they are fine, go to Stage 3.
+
+### Stage 3: Change report
+
+Report the change as it stands now, including anything changed in Stages 1 and 2.
 
 - **Summary**: two or three sentences on what the feature does now, in user terms.
 - **Before → after**: the behavior change, for the user and for the system.
@@ -57,9 +82,11 @@ Put the decisions that are hardest to reverse, or that the user would most likel
 - **Verification**: what you ran and its result, and what you did not run. Say "not run" plainly. Do not imply testing that did not happen.
 - **Risks and follow-ups**: what could break, what to watch after release, and what is left to do.
 
-### 4. Quiz
+End the message with: "Any questions on this? Say 'quiz' when you are ready for the quiz." Then stop. Answer any questions before the quiz.
 
-End with a quiz that checks understanding of *this* change, not general knowledge. Someone who only read the summary line should not be able to pass it.
+### Stage 4: Quiz
+
+Send a quiz that checks understanding of *this* change, not general knowledge. Someone who only read the summary line should not be able to pass it.
 
 The quiz tests reasoning about behavior, not recall of code. The user should be able to answer every question by understanding how the feature works, without remembering any identifier.
 
@@ -76,11 +103,11 @@ The quiz tests reasoning about behavior, not recall of code. The user should be 
 - Number the questions. Do not show the answers. The point is for the user to recall them, and an answer key just below the questions defeats that.
 - After the last question, write: "Reply with your answers (for example `1: B, 2: …`) and I'll grade them."
 
-When the user replies with answers, grade each one as correct, partly correct, or wrong. Give the right answer and one line on why, explaining the behavior or decision behind it (you may name a file for reference, but grade on understanding of the logic, not on naming code). Finish with a score. For each wrong answer, say which section of the review covers it. If they got most of them wrong, offer a short walkthrough of those parts.
+When the user replies with answers, grade each one as correct, partly correct, or wrong. Give the right answer and one line on why, explaining the behavior or decision behind it (you may name a file for reference, but grade on understanding of the logic, not on naming code). Finish with a score. For each wrong answer, say which stage of the debrief covers it. If they got most of them wrong, offer a short walkthrough of those parts.
 
 ## Tone and length
 
 - Plain and direct. No praise for the work, no filler.
 - Prefer concrete names (`orders.list`, `src/server/orders.ts`) over vague words ("the backend").
-- Keep the whole review short enough to read in a few minutes. For a one-file change, each section might be two or three lines. For a large feature, use more, but stay skimmable.
+- Keep each stage short enough to read in a minute or two. For a one-file change, a stage might be two or three lines. For a large feature, use more, but stay skimmable.
 - Follow the project's own writing rules (for example, product terms and sentence case) when you quote UI copy.

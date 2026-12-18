@@ -1,6 +1,6 @@
 ---
 name: feature-brief
-description: Before building any new feature, ask the user four questions and wait for their answers - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then use the answers to scope the work. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
+description: Before building any new feature, ask the user four questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then write the brief once from the answers and use it to scope the work. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
 ---
 
 # Feature brief
@@ -16,37 +16,41 @@ The user answers these questions, not you. The point is their thinking, so do no
 - If the user says "skip", "just build it", or similar, skip it and start the work.
 - If the request already answers some of the questions, quote what they said for those and ask only the rest.
 
-Do not edit files or write code until the user has answered. Reading code to understand the area is fine and can help you ask sharper follow-ups.
+Do not edit files or write code until the user has confirmed the brief. Reading code to understand the area is fine and can help you ask sharper follow-ups.
 
-## Step 1: Ask the four questions
+## Step 1: Ask the questions one at a time
 
-Send one message with all four questions, numbered, so the user can answer in one reply. Add one short line under each on what a good answer covers. Use this shape:
+Ask one question per message, in this order, and wait for the answer before you ask the next. Do not write any part of the brief until all four are settled.
 
-> Before I build this, answer these four. A sentence or two each is enough.
->
-> 1. **What are you building?** The feature in one or two sentences, from the user's point of view. What can someone do after this ships that they can't do now?
-> 2. **Why is it worth it?** The problem it solves or the goal it moves. How will you know it worked?
-> 3. **Who does it impact?** The people who use it, and anyone else it touches: other user types, admins, support, older app versions, existing data.
-> 4. **What are you willing to sacrifice?** What you'll give up to ship it: scope, polish, edge cases, platforms, speed, or time. What can wait for a later version?
+1. **What are you building?** The feature in one or two sentences, from the user's point of view. What can someone do after this ships that they can't do now?
+2. **Why is it worth it?** The problem it solves or the goal it moves. How will you know it worked?
+3. **Who does it impact?** The people who use it, and anyone else it touches: other user types, admins, support, older app versions, existing data.
+4. **What are you willing to sacrifice?** What you'll give up to ship it: scope, polish, edge cases, platforms, speed, or time. What can wait for a later version?
 
-Then stop and wait for the reply.
+Each message has the question in bold and one short line on what a good answer covers. Put "(1/4)", "(2/4)" and so on before it so the user knows how far along they are. Start the first message with one line: "Before I build this, four quick questions, one at a time." If the request already answers a question, skip it and say in one line what you took from the request.
 
-## Step 2: Check the answers
+### Keep it short, do not repeat
 
-Read the answers and push back once, briefly, if an answer is too vague to act on. Common cases:
+- Do not restate or summarize earlier answers in later messages. The user already knows what they said.
+- Do not draft the brief, the scope, or a plan between questions.
+- A message between questions holds only: an optional one-line follow-up on the last answer, or the next question. Nothing else.
+
+### Check each answer before moving on
+
+Push back once, briefly, if the answer is too vague to act on. Ask the follow-up in place of the next question, then move on after the reply. Common cases:
 
 - **What**: a solution with no user outcome ("add a table") → ask what the user does with it.
 - **Why**: "users want it" or "it's cool" → ask what problem it solves or what number it moves.
 - **Who**: "everyone" → ask who uses it most, and whether anyone is affected without using it (guests vs hosts, old app versions, existing records).
 - **Sacrifice**: "nothing" → point out that something always gives (scope, time, or edge cases), and ask which.
 
-Also flag a conflict if you see one, for example a "sacrifice" that removes the thing the "why" depends on.
+Also flag a conflict with an earlier answer if you see one, for example a "sacrifice" that removes the thing the "why" depends on.
 
-Ask at most one round of follow-ups. If the user says it's fine as is, accept it and move on.
+Ask at most one follow-up per question. If the user says it's fine as is, accept it and go to the next question.
 
-## Step 3: Write the brief and confirm
+## Step 2: Write the brief once
 
-Write back a short brief based on their answers:
+After the fourth answer is settled, write the brief one time:
 
 ```
 ## Feature brief
@@ -58,7 +62,12 @@ Write back a short brief based on their answers:
 **Out of scope:** what you will not build, based on the sacrifices
 ```
 
-Ask the user to confirm or correct it. After they confirm, start the work.
+End with: "Reply 'go' to start building, or tell me what to change."
+
+## Step 3: Confirm
+
+- If the user says "go" (or anything like it), start the work.
+- If they correct something, do not send the whole brief again. Show only the lines that changed, in their new form, and ask "Go?" again.
 
 ## Step 4: Build to the brief
 
