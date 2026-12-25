@@ -69,7 +69,7 @@ End the message with: "Are you fine with these? Reply 'fine' to move on, or with
 When the user replies:
 
 - If they disagree with a decision, change the code to match and re-check the diff.
-- If they say "fine", treat every decision as accepted and every unverified assumption as confirmed by the user. Do not ask them to explain.
+- If they say "fine", treat every decision as accepted. An assumption about what the user wants is now settled. An assumption about how something works or what data looks like is **accepted, still unverified**: approval is not evidence, so keep it visible in Stage 3 under risks. Do not ask them to explain.
 - If they question an item, answer it.
 - Once they are fine, go to Stage 3.
 
