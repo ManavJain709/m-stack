@@ -1,4 +1,4 @@
-# Feature brief skills
+# m-stack
 
 Review product behaviour across a feature, including the small choices made during coding. Install the whole workflow or use individual skills.
 
