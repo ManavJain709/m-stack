@@ -11,6 +11,8 @@ Write for the person who will maintain this code, review the PR, or get paged ab
 
 ## Step 1: Gather the facts first
 
+Run once per coherent business flow across commits and agents. Use the original builder's explanation where available. Reconcile the approved stories, assumption audit and verification report against the latest diff. If missing, derive undocumented choices from the diff before reading the author's reasoning and check expected versus observed outcomes. Identify missing independent review. Recheck affected stories and proofs after any correction.
+
 Do not write the review from memory. Look at what actually changed:
 
 - Run `git status` and `git diff` (plus `git diff --staged`, and `git log` / `git diff <base>...HEAD` if the work is already committed) to see every changed file.
@@ -55,7 +57,7 @@ When the user replies:
 
 ### Stage 2: Decisions and assumptions
 
-List every choice you made that the user did not tell you to make, and explain each one. The user only confirms or objects; they do not have to give reasons.
+Group previously reviewed choices in a short recap with a pointer to the decision record. Explain each new or changed choice and show how small defaults interact. If all are settled, say so and continue to Stage 3 without another approval. The user only confirms or objects; they do not have to give reasons.
 
 - **Decisions**: choices where you picked between real options (library, data shape, where code lives, naming, UX behavior, what to leave out). For each one, give the choice, the main other option, and why you picked this one.
 - **Assumptions**: things you took to be true (how the user wants it to behave, what data looks like in production, that an API behaves a certain way). For each one, say why you assumed it and mark it **verified** (say how you checked) or **unverified**. Do not hide unverified ones; they matter most.
@@ -73,7 +75,7 @@ When the user replies:
 
 ### Stage 3: Change report
 
-Report the change as it stands now, including anything changed in Stages 1 and 2.
+Lead with failed or unverified stories, then link each remaining outcome to evidence. Distinguish formal proof, exercised examples and untested assumptions. Report the change as it stands now, including anything changed in Stages 1 and 2.
 
 - **Summary**: two or three sentences on what the feature does now, in user terms.
 - **Before → after**: the behavior change, for the user and for the system.

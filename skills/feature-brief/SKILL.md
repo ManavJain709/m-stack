@@ -1,6 +1,6 @@
 ---
 name: feature-brief
-description: Before building any new feature, ask the user four questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then write the brief once from the answers and use it to scope the work. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
+description: Before building any new feature, ask the user four questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then propose stories, assumptions and verification criteria for approval. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
 ---
 
 # Feature brief
@@ -62,6 +62,13 @@ After the fourth answer is settled, write the brief one time:
 **Out of scope:** what you will not build, based on the sacrifices
 ```
 
+Include a compact review with the brief. Keep it in the conversation until file edits are authorized.
+
+- Number each user journey. State actor, trigger, expected outcome, failure behaviour and an observable acceptance example. Preserve exact constraints and distinguish requirements from proposals.
+- List assumptions with source, alternative, consequence and recommended choice. Separate product choices from technical claims. Identify the cheapest way to falsify each important claim and mark untested dependencies.
+- Challenge the draft against the original request and existing behaviour before presenting it. Use a fresh reviewer when authorized and available. Surface conflicts and missing decisions. For important deterministic rules, describe the invariant and a violating example in plain language.
+- Ask for decisions on unresolved choices together. Clarify that approval covers the stated proposals. Keep unknown capabilities unverified.
+
 End with: "Reply 'go' to start building, or tell me what to change."
 
 ## Step 3: Confirm
@@ -70,6 +77,9 @@ End with: "Reply 'go' to start building, or tell me what to change."
 - If they correct something, do not send the whole brief again. Show only the lines that changed, in their new form, and ask "Go?" again.
 
 ## Step 4: Build to the brief
+
+- For a multi-part build, hand the approved stories to feature-orchestrate if available and let it own the remaining workflow. Do not repeat the brief. Respect planning-only requests.
+- Otherwise log decisions as they arise. Before debrief, audit the diff for unrecorded behaviour and verify each story with evidence. Use feature-assumptions and feature-verify when available.
 
 - Keep to the scope. If you find something worth adding that is out of scope, mention it and ask instead of building it.
 - Use the sacrifices to decide trade-offs. If the user said polish can wait, don't spend time on animations. If they said an edge case can wait, note it rather than solving it.

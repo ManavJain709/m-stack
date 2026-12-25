@@ -1,16 +1,17 @@
-# feature-brief, feature-debrief, and stack-prs
+# Feature brief skills
 
-Agent skills that keep you in charge of code an AI agent writes for you.
+Review product behaviour across a feature, including the small choices made during coding. Install the whole workflow or use individual skills.
 
-- **`feature-brief`** runs *before* the build. The agent asks you four questions one at a time — what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice — then writes a short brief with the scope for this version once, at the end, instead of repeating it after every answer. You answer in your own words; the agent does not answer for you.
-- **`feature-debrief`** runs *after* the build, one step at a time. The agent first tells you what your request missed and why it matters, and waits for you to accept or ask for fixes. Then it lists every decision and assumption it made for you to confirm, then reports what changed and how it was checked, and ends with a quiz on how the feature behaves, so you actually understand the code you now own.
-- **`stack-prs`** runs *before review*. It turns one big PR or branch into a stack of PRs where each PR does one thing: prep refactors, migration, contracts, then one PR per user action (API and UI together when that stays simple, split when it doesn't), then docs. Size is a warning sign, not the rule. It checks each dependency, builds one slice at a time with your approval, and checks that the final stack matches the original change exactly.
+| Skill | What it does |
+| --- | --- |
+| [feature-brief](skills/feature-brief/SKILL.md) | Ask four questions one at a time, then review numbered stories, assumptions and examples before coding. |
+| [feature-orchestrate](skills/feature-orchestrate/SKILL.md) | Coordinate parallel work, track dependencies and carry approved work through review. |
+| [feature-assumptions](skills/feature-assumptions/SKILL.md) | Log decisions and independently reconstruct hidden behaviour from the diff. |
+| [feature-verify](skills/feature-verify/SKILL.md) | Match each claim to evidence and flag unverified outcomes. |
+| [feature-debrief](skills/feature-debrief/SKILL.md) | Review gaps, remaining choices, evidence and a quiz once per business flow. |
+| [stack-prs](skills/stack-prs/SKILL.md) | Split or consolidate PRs by independent decisions and deployment risk. |
 
-They work on their own, and better together: the debrief checks the finished work against the brief.
-
-## Why
-
-When an agent writes the code, two things go wrong. Before the build, the request is half thought through, so the agent fills the gaps with its own guesses. After the build, you own code you did not write line by line and may not understand. The brief fixes the first problem and the debrief fixes the second.
+The workflow borrows stories from [Prompt Driven Development](https://github.com/promptdriven/pdd) and selective formal verification from [Proof-Driven Development Kit](https://github.com/githubnext/pdd-kit). Neither tool is bundled or required. Formal proof requires a supported verifier. Independent agents, PR monitoring and Greptile depend on your environment and permissions.
 
 ## Install
 
@@ -35,6 +36,9 @@ The skills trigger on their own: the brief when you ask for a new feature, and t
 
 ```
 /feature-brief add a waitlist when an event is full
+/feature-orchestrate build the approved waitlist stories with parallel agents
+/feature-assumptions audit the current diff
+/feature-verify check waitlist ordering and retries
 /feature-debrief
 /stack-prs break up this branch
 ```
@@ -46,7 +50,7 @@ Say "skip" or "just build it" to skip the brief.
 The agent sends one stage per message and waits for your reply before the next.
 
 1. **What you may have missed**: edge cases, missing states (loading, empty, error), missing flows, and product questions nobody answered, each with why it matters and a concrete fix. You say which to build, or that you are fine.
-2. **Decisions and assumptions**: every choice the agent made for you, with the main alternative and why it chose this one, and every assumption, marked verified or unverified. You just say "fine" or name the ones you disagree with; no reasons needed.
+2. **Decisions and assumptions**: new and changed choices, with the main alternative and why it chose this one, and every assumption, marked verified or unverified. You just say "fine" or name the ones you disagree with; no reasons needed.
 3. **Change report**: summary, before → after, files changed, how it works, what was and wasn't tested, risks.
 4. **Quiz**: 5–8 questions about how the feature behaves — what happens when a request fails halfway, how the system makes sure something can't happen, why it was built this way. No questions about function or file names. Reply with your answers and the agent grades them.
 
