@@ -78,8 +78,10 @@ After "go", read the code the feature touches and send a very small plan: which 
 2. **Title**: ... (needs 1)
 ```
 
+- Show 3 to 5 PRs, or fewer. If you have more, merge them before showing the plan: group by the job the user is doing, not by tool or screen.
+- If it still needs more than 5, do not show the longer plan. Ask the user to update the scope: say how many PRs it needs, suggest what to move to a later round and how many that leaves. They can cut the scope or accept the higher number. After a cut, show only the changed scope lines, then the plan.
 - One line per PR, in build order. Mark dependencies as "(needs 1)", and work that already exists as "(built)" or "(in review)".
-- Add at most two lines below the list, only for something that changes the order, such as a test that must pass first.
+- Below the list, say in one line what the user gives up by having fewer, larger PRs. Add at most one more line, only for something that changes the order, such as a test that must pass first.
 - No diagrams, wide tables, stories, assumptions, decisions, base branches or risk ratings here.
 
 End with: "Is this order fine? Reply 'go' and I'll send PR 1."

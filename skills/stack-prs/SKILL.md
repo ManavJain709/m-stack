@@ -1,6 +1,6 @@
 ---
 name: stack-prs
-description: Plan or restack pull requests around coherent business logic, independent product decisions and deployment risks. Use for stacked PRs, splitting or consolidating branches, and updating a stack after merges.
+description: Plan 3 to 5 pull requests grouped by the job the user is doing, or restack existing ones, and ask to cut the scope when it does not fit. Use for stacked PRs, splitting or consolidating branches, and updating a stack after merges.
 ---
 
 # Stack PRs
@@ -16,11 +16,28 @@ Optimize for the human reviewing behaviour. A single PR is a valid plan.
 - Force-push only with `--force-with-lease`, and only to branches of this stack.
 ## Choose review boundaries
 
-Start with one PR per coherent business outcome. Keep related actions, shared helpers, contracts, API, web, mobile, tests and docs together when they share a decision and rollout. Use small commits for navigation. Never split by line count, number of agents or file type alone.
+Aim for 3 to 5 PRs, however large the feature is. Fewer is fine. Every PR costs the user a review, so start with the fewest and split only when you must.
 
-Split when a reviewer can accept or reject a decision independently, or when compatibility, migration order, rollback, ownership or deployment risk requires isolation. Explain the specific reason for each boundary. Keep unrelated work separate. For example, read tools for events and guests can share one review of counting and privacy. An authentication upgrade that can roll back independently may deserve its own PR.
+- Group by the job the user is doing, such as "Guests" or "Forms and messages". Never use one PR per tool, screen, endpoint, file type or agent, and never split by line count.
+- Keep contracts, API, web, mobile, tests and docs for the same job together. Put shared groundwork in the PR that first uses it: an approval step ships with the first action that needs it, not alone.
+- Put the riskiest unknown as early as possible, so a failure shows up before other work depends on it.
+- Put small unrelated fixes together in one PR.
+- Split only if one part must go live before another (such as a migration), could hold up the rest, or may need to be undone by itself. "It could be reviewed separately" is not a reason. Say the reason for each split.
+- Give each part of a PR its own commit, so a large PR is easy to review.
+- Plan from what the user needs, not from branches that already exist. Then fit existing work into the plan.
+- Prefer sibling branches on the lowest safe base. Stack only on required dependencies.
 
-Prefer sibling branches on the lowest safe base. Stack only on required dependencies. For a new feature without a diff, propose story groups and tentative dependencies only. Skip rewrite steps until there is existing work to restack.
+### When it does not fit in 5
+
+Merge first. If it still does not fit without breaking these rules, the scope is too big for one round. Do not show a longer plan. Stop and ask the user to update the scope:
+
+- Say how many PRs the current scope needs.
+- Suggest what to move to a later round, starting with what helps the goal least, and how many PRs that leaves.
+- Let the user choose: cut the scope, or keep it and accept the higher number.
+
+The user can set a different limit at any time. When splitting work that is already built, the scope cannot be cut, so ask before going over 5 instead.
+
+For a new feature without a diff, propose story groups and tentative dependencies only. Skip rewrite steps until there is existing work to restack.
 
 ## Steps
 
@@ -103,4 +120,4 @@ Use this when the user asks to update, sync, or restack after a PR merges or the
 3. Retarget each child PR: `gh pr edit <n> --base <new-base>`.
 4. Typecheck and test each rebased branch, then push with `--force-with-lease`, a few branches at a time.
 5. Update the stack table in every PR body: mark merged PRs ✅ and drop their line counts.
-6. Keep related fixes together. Reassess new independent decisions or deployment risks before adding a PR.
+6. Keep related fixes together. Add a PR only for a reason listed under "Choose review boundaries".

@@ -9,7 +9,7 @@ Review product behaviour across a feature, including the small choices made duri
 | [feature-assumptions](skills/feature-assumptions/SKILL.md) | Log decisions and independently reconstruct hidden behaviour from the diff. |
 | [feature-verify](skills/feature-verify/SKILL.md) | Match each claim to evidence and flag unverified outcomes. |
 | [feature-debrief](skills/feature-debrief/SKILL.md) | Review gaps, remaining choices, evidence and a quiz once per business flow. |
-| [stack-prs](skills/stack-prs/SKILL.md) | Split or consolidate PRs by independent decisions and deployment risk. |
+| [stack-prs](skills/stack-prs/SKILL.md) | Plan 3 to 5 PRs grouped by the job the user is doing, or restack existing ones. |
 
 The workflow borrows stories from [Prompt Driven Development](https://github.com/promptdriven/pdd) and selective formal verification from [Proof-Driven Development Kit](https://github.com/githubnext/pdd-kit). Neither tool is bundled or required. Formal proof requires a supported verifier. Independent agents, PR monitoring and Greptile depend on your environment and permissions.
 
@@ -69,7 +69,7 @@ Say "skip" or "just build it" to skip the brief.
 
 1. **Four questions**, one at a time: what, why, who and what you'll sacrifice.
 2. **A short brief** with only your answers, the scope and what's out of scope.
-3. **A small PR plan**: one line per PR, in order.
+3. **A small PR plan**: 3 to 5 PRs, one line each, in order. If the work needs more, the agent asks you to cut the scope.
 4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. When you approve a PR, a subagent starts building it while you review the next one.
 
 ### What the debrief contains
