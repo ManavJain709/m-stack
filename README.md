@@ -4,7 +4,7 @@ Review product behaviour across a feature, including the small choices made duri
 
 | Skill | What it does |
 | --- | --- |
-| [feature-brief](skills/feature-brief/SKILL.md) | Ask four questions one at a time, then review numbered stories, assumptions and examples before coding. |
+| [feature-brief](skills/feature-brief/SKILL.md) | Ask four questions one at a time, write a short brief and a small PR plan, then approve the PRs one at a time. |
 | [feature-orchestrate](skills/feature-orchestrate/SKILL.md) | Coordinate parallel work, track dependencies and carry approved work through review. |
 | [feature-assumptions](skills/feature-assumptions/SKILL.md) | Log decisions and independently reconstruct hidden behaviour from the diff. |
 | [feature-verify](skills/feature-verify/SKILL.md) | Match each claim to evidence and flag unverified outcomes. |
@@ -15,24 +15,44 @@ The workflow borrows stories from [Prompt Driven Development](https://github.com
 
 ## Install
 
-With the [skills CLI](https://github.com/vercel-labs/skills):
+**Claude Code**
 
 ```sh
-npx skills add ManavJain709/m-stack
+claude plugin marketplace add ManavJain709/m-stack
+claude plugin install mstack@mstack
 ```
 
-Or copy the folders by hand into your agent's skills directory:
+**Codex**
+
+```sh
+codex plugin marketplace add ManavJain709/m-stack
+codex plugin add mstack@mstack
+```
+
+**Antigravity**
 
 ```sh
 git clone https://github.com/ManavJain709/m-stack
-cp -r m-stack/skills/* ~/.claude/skills/   # Claude Code
+agy plugin install ./m-stack
 ```
 
-For other agents (Cursor, Codex, and others that read `SKILL.md`), copy the folders under `skills/` into that agent's skills folder.
+**Cursor**
+
+```sh
+git clone https://github.com/ManavJain709/m-stack ~/.cursor/plugins/local/mstack
+```
+
+**OpenCode**
+
+```sh
+git clone https://github.com/ManavJain709/m-stack ~/.config/opencode/skills/mstack
+```
+
+For other agents that read `SKILL.md`, use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add ManavJain709/m-stack`.
 
 ## Use
 
-The skills trigger on their own: the brief when you ask for a new feature, and the debrief when a non-trivial change is done. You can also call them directly:
+The skills trigger on their own: the brief when you ask for a new feature, and the debrief when a non-trivial change is done. You can also call them directly. In Claude Code, add the plugin name, as in `/mstack:feature-brief`:
 
 ```
 /feature-brief add a waitlist when an event is full
@@ -44,6 +64,13 @@ The skills trigger on their own: the brief when you ask for a new feature, and t
 ```
 
 Say "skip" or "just build it" to skip the brief.
+
+### How the brief works
+
+1. **Four questions**, one at a time: what, why, who and what you'll sacrifice.
+2. **A short brief** with only your answers, the scope and what's out of scope.
+3. **A small PR plan**: one line per PR, in order.
+4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. When you approve a PR, a subagent starts building it while you review the next one.
 
 ### What the debrief contains
 

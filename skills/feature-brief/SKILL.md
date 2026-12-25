@@ -1,6 +1,6 @@
 ---
 name: feature-brief
-description: Before building any new feature, ask the user four questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then propose stories, assumptions and verification criteria for approval. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
+description: Before building any new feature, ask the user four questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then write a short brief, give a small PR plan, and go through the PRs one at a time with user stories, assumptions and decisions for approval. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
 ---
 
 # Feature brief
@@ -16,7 +16,7 @@ The user answers these questions, not you. The point is their thinking, so do no
 - If the user says "skip", "just build it", or similar, skip it and start the work.
 - If the request already answers some of the questions, quote what they said for those and ask only the rest.
 
-Do not edit files or write code until the user has confirmed the brief. Reading code to understand the area is fine and can help you ask sharper follow-ups.
+Do not edit files or write code for a PR until the user has approved that PR (Step 4). Reading code to understand the area is fine and can help you ask sharper follow-ups.
 
 ## Step 1: Ask the questions one at a time
 
@@ -50,7 +50,7 @@ Ask at most one follow-up per question. If the user says it's fine as is, accept
 
 ## Step 2: Write the brief once
 
-After the fourth answer is settled, write the brief one time:
+After the fourth answer is settled, write the brief one time. Keep it simple: only what the user told you, in plain words.
 
 ```
 ## Feature brief
@@ -62,25 +62,73 @@ After the fourth answer is settled, write the brief one time:
 **Out of scope:** what you will not build, based on the sacrifices
 ```
 
-Include a compact review with the brief. Keep it in the conversation until file edits are authorized.
+Do not put user stories, assumptions, decisions or PRs in the brief. They come later, PR by PR. The one exception is a conflict that would change the brief itself, such as scope that contradicts an earlier decision or something the product cannot do: raise it in one line.
 
-- Number each user journey. State actor, trigger, expected outcome, failure behaviour and an observable acceptance example. Preserve exact constraints and distinguish requirements from proposals.
-- List assumptions with source, alternative, consequence and recommended choice. Separate product choices from technical claims. Identify the cheapest way to falsify each important claim and mark untested dependencies.
-- Challenge the draft against the original request and existing behaviour before presenting it. Use a fresh reviewer when authorized and available. Surface conflicts and missing decisions. For important deterministic rules, describe the invariant and a violating example in plain language.
-- Ask for decisions on unresolved choices together. Clarify that approval covers the stated proposals. Keep unknown capabilities unverified.
+End with: "Reply 'go' for the PR plan, or tell me what to change."
 
-End with: "Reply 'go' to start building, or tell me what to change."
+If they correct something, do not send the whole brief again. Show only the lines that changed, in their new form, and ask "Go?" again.
 
-## Step 3: Confirm
+## Step 3: Give the gist of the PR plan
 
-- If the user says "go" (or anything like it), start the work.
-- If they correct something, do not send the whole brief again. Show only the lines that changed, in their new form, and ask "Go?" again.
+After "go", read the code the feature touches and send a very small plan: which PRs, in what order. Use the review boundaries in stack-prs if it is available. One PR is a valid plan.
 
-## Step 4: Build to the brief
+```
+## PR plan
+1. **Title**: what the user can do after it, in one line
+2. **Title**: ... (needs 1)
+```
 
-- For a multi-part build, hand the approved stories to feature-orchestrate if available and let it own the remaining workflow. Do not repeat the brief. Respect planning-only requests.
-- Otherwise log decisions as they arise. Before debrief, audit the diff for unrecorded behaviour and verify each story with evidence. Use feature-assumptions and feature-verify when available.
+- One line per PR, in build order. Mark dependencies as "(needs 1)", and work that already exists as "(built)" or "(in review)".
+- Add at most two lines below the list, only for something that changes the order, such as a test that must pass first.
+- No diagrams, wide tables, stories, assumptions, decisions, base branches or risk ratings here.
 
+End with: "Is this order fine? Reply 'go' and I'll send PR 1."
+
+## Step 4: Go through the PRs one at a time
+
+Send one PR per message, then stop and wait. Never put the details of two PRs in one message. Before you write a PR up, check the current code and any existing branch, so the decisions are real ones.
+
+```
+# PR 1: Title
+
+## What has to be done
+A short numbered list, in plain words.
+
+## User stories
+**1. Name.** Who does what, and what happens.
+- *If it fails:* ...
+- *Done when:* something you can observe
+
+## Assumptions
+What you take to be true, what happens if it is wrong, and whether it is checked or untested.
+
+## Decisions for you
+| # | Question | My recommendation |
+```
+
+- Include only stories, assumptions and decisions that belong to this PR. Do not repeat ones settled earlier.
+- Ask only about choices that are the user's to make: behaviour, permissions, privacy, money, limits, copy. Settle routine technical choices yourself and log them. If there are no decisions, say "None".
+- Phrase each decision so that "yes" or a number answers it, and always recommend one option.
+- Keep the user's exact constraints. Say when something is your proposal and not their requirement. Never call an untested claim true; name the cheapest way to check it.
+
+End with: "Reply 'approve' to accept the recommendations, or give me the numbers you'd change."
+
+When the user replies:
+
+- **Approved:** start a subagent on that PR in its own checkout, then send the next PR in the same reply. The user reviews the next PR while this one is built. Without subagents, ask whether to build now or finish reviewing the other PRs first.
+- **Changes:** show only the changed lines and ask again. Start nothing until the PR is approved.
+- **A question:** answer it. It is not an approval.
+- **"Approve all":** this covers only PRs whose decisions the user has seen. Keep sending the rest.
+
+Approving a PR covers building it. It does not cover pushing, opening a PR or merging, unless the user said so.
+
+If a PR needs an earlier one that is not finished, still review it with the user, but start its subagent only when the earlier work is ready to build on. If a build turns up something that changes an approved decision, or a later PR, tell the user before going on.
+
+## Step 5: Build to the approved PRs
+
+- Give each subagent the brief, its PR's approved stories and decisions, the project rules, and the instruction to log every new decision. It must not push or start its own debrief.
+- For several PRs running at once, use feature-orchestrate if available to track them. Do not repeat the brief or re-ask settled decisions.
+- Before debrief, audit the diff for unrecorded behaviour and check each story with evidence. Use feature-assumptions and feature-verify when available.
 - Keep to the scope. If you find something worth adding that is out of scope, mention it and ask instead of building it.
 - Use the sacrifices to decide trade-offs. If the user said polish can wait, don't spend time on animations. If they said an edge case can wait, note it rather than solving it.
-- When the feature is done, run the `feature-debrief` skill if it is available, and check the result against this brief.
+- When a PR is done, run the `feature-debrief` skill for it if it is available, and check the result against its approved stories. Do not interrupt a PR the user is still reviewing: finish that exchange first.

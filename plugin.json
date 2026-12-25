@@ -1,0 +1,17 @@
+{
+  "name": "mstack",
+  "version": "1.0.0",
+  "description": "Think a feature through before building it: a short brief, a small PR plan, then each PR's stories, assumptions and decisions one at a time.",
+  "author": {
+    "name": "ManavJain709"
+  },
+  "homepage": "https://github.com/ManavJain709/m-stack",
+  "repository": "https://github.com/ManavJain709/m-stack",
+  "license": "MIT",
+  "keywords": [
+    "feature-brief",
+    "planning",
+    "pull-requests",
+    "workflow"
+  ]
+}

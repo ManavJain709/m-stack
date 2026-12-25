@@ -9,7 +9,7 @@ Optimize for the human reviewing behaviour. A single PR is a valid plan.
 
 ## Hard rules
 
-- Do not create branches, commit, push, force-push, retarget PR bases, or open PRs until the user approves the plan. Pushing waits until every slice has been reviewed locally.
+- Do not create branches, commit, push, force-push, retarget PR bases, or open PRs until the user approves the plan. For a new feature, approval of the gist is not enough: each PR needs its own approval before work on it starts. Pushing waits until every slice has been reviewed locally.
 - Never lose work. Before rewriting anything, save every current branch tip under `refs/backup/<feature>-<unix-ts>/<branch>`. Never delete backups or original branches unless the user asks.
 - Build in a scratch git worktree off the base. Never touch the user's checkout.
 - Stage only named files or hunks. No `git add .` / `git add -A`.
@@ -40,7 +40,9 @@ Inspect imports, runtime assumptions, migrations and deployment order before app
 
 ### 4. Propose the plan, then stop
 
-Show:
+For a new feature without a diff, show only a gist: a numbered list with one line per PR in build order, and dependencies as "(needs 1)". Stories, assumptions and decisions follow one PR at a time, as in feature-brief. Skip the rest of this step.
+
+For existing work to split or restack, show:
 - A Mermaid graph of the stack.
 - A table with one row per PR, in merge order: the one-sentence title, base branch, stories, business decision, verification plan and deployment risk. Explain why each split is needed.
 - For each PR with code that nothing calls yet, the PR that will call it.
