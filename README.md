@@ -18,14 +18,14 @@ The workflow borrows stories from [Prompt Driven Development](https://github.com
 With the [skills CLI](https://github.com/vercel-labs/skills):
 
 ```sh
-npx skills add ManavJain709/feature-brief-skills
+npx skills add ManavJain709/m-stack
 ```
 
 Or copy the folders by hand into your agent's skills directory:
 
 ```sh
-git clone https://github.com/ManavJain709/feature-brief-skills
-cp -r feature-brief-skills/skills/* ~/.claude/skills/   # Claude Code
+git clone https://github.com/ManavJain709/m-stack
+cp -r m-stack/skills/* ~/.claude/skills/   # Claude Code
 ```
 
 For other agents (Cursor, Codex, and others that read `SKILL.md`), copy the folders under `skills/` into that agent's skills folder.
