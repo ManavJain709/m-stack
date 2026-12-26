@@ -13,7 +13,7 @@ The user answers these questions, not you. The point is their thinking, so do no
 
 - Run it when the user asks for a new feature, screen, flow, or product change.
 - Skip it for bug fixes, refactors, performance work, copy tweaks, and other small changes, unless the user asks for a brief.
-- If the user says "skip", "just build it", or similar, skip it and start the work.
+- If the user says "skip", "just build it", or similar, skip the interview and respect the requested scope. Skipping questions alone does not launch a thread.
 - If the request already answers some of the questions, quote what they said for those and ask only the rest.
 
 Do not edit files or write code for a PR until the user has approved that PR (Step 4). Reading code to understand the area is fine and can help you ask sharper follow-ups.
@@ -117,20 +117,17 @@ End with: "Reply 'approve' to accept the recommendations, or give me the numbers
 
 When the user replies:
 
-- **Approved:** start a subagent on that PR in its own checkout, then send the next PR in the same reply. The user reviews the next PR while this one is built. Without subagents, ask whether to build now or finish reviewing the other PRs first.
-- **Changes:** show only the changed lines and ask again. Start nothing until the PR is approved.
+- **Approved:** record the accepted stories and decisions. Offer "Start PR N in a separate T3 Code thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
+- **Changes:** show only the changed lines and ask again.
 - **A question:** answer it. It is not an approval.
-- **"Approve all":** this covers only PRs whose decisions the user has seen. Keep sending the rest.
+- **"Approve all":** covers only PRs whose decisions the user has seen. Keep sending the rest.
 
-Approving a PR covers building it. It does not cover pushing, opening a PR or merging, unless the user said so.
+## Step 5: Offer a separate thread per approved PR
 
-If a PR needs an earlier one that is not finished, still review it with the user, but start its subagent only when the earlier work is ready to build on. If a build turns up something that changes an approved decision, or a later PR, tell the user before going on.
+Keep this thread for planning. Approval alone never starts implementation. Only launch when the user explicitly requests a separate thread for the approved PR, including a standing instruction to do so for each approved PR. Honour planning-only requests. If the target is ambiguous, clarify it.
 
-## Step 5: Build to the approved PRs
-
-- Give each subagent the brief, its PR's approved stories and decisions, the project rules, and the instruction to log every new decision. It must not push or start its own debrief.
-- For several PRs running at once, use feature-orchestrate if available to track them. Do not repeat the brief or re-ask settled decisions.
-- Before debrief, audit the diff for unrecorded behaviour and check each story with evidence. Use feature-assumptions and feature-verify when available.
-- Keep to the scope. If you find something worth adding that is out of scope, mention it and ask instead of building it.
-- Use the sacrifices to decide trade-offs. If the user said polish can wait, don't spend time on animations. If they said an edge case can wait, note it rather than solving it.
-- When a PR is done, run the `feature-debrief` skill for it if it is available, and check the result against its approved stories. Do not interrupt a PR the user is still reviewing: finish that exchange first.
+- Check for an existing handoff before launching. Reuse the thread for revisions. For dependent PRs record the required base and wait until it is available. Continue planning meanwhile.
+- Use the host's top-level T3 Code thread launcher with an isolated worktree per PR and the correct base. Never substitute a background subagent. If unavailable, return a self-contained prompt the user can paste into a new thread.
+- Begin the prompt with "$mstack:feature-orchestrate — implement only approved PR N". Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
+- The PR thread owns implementation, verification, audit, authorized publishing and debrief. Carry forward any authorization for pushing, opening PRs and review fixes separately from build approval. Reserve merge for explicit user authorization.
+- Record the returned thread link against the PR. Report any launch failure accurately. Surface cross-PR conflicts before affected work continues.

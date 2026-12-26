@@ -7,10 +7,28 @@ description: Coordinate a multi-part feature from approved stories through paral
 
 Own the status and handoffs. Respect the requested stopping point. A plan, review or brief alone grants no permission to build or publish.
 
-1. Resume from the latest approved brief and the PRs approved so far. Otherwise use feature-brief if available, or collect purpose, users, scope and sacrifices, agree a one-line-per-PR plan, then get each PR's stories, assumptions and decisions approved one PR at a time. Build only approved PRs. Start each one when it is approved, while the user reviews the next. Preserve explicit constraints verbatim. Record changes against the story IDs.
-2. Group stories into 3 to 5 PRs by the job the user is doing, using stack-prs when available. If they do not fit, ask the user to update the scope. Plan one review per coherent group, and keep the grouping already agreed in the PR plan unless something new changes it. Run the cheapest authorized experiment for each uncertain dependency that could invalidate the design before building on it. If blocked, isolate dependent work and continue elsewhere.
-3. Maintain a compact table in the conversation or existing project tracker. Use one row per group with story IDs, owner, dependencies, implementation, evidence, unresolved decisions, PR/head and deployment state. Update at handoffs. Surface changes and blockers without burying pending questions under progress reports.
-4. Where delegation is available and permitted, start independent work in parallel. Assign disjoint files or isolated checkouts, a shared interface and a single integration owner. Give each builder the approved stories and require continuous decision logging as in feature-assumptions. Give a separate verifier the original request and approved examples to derive expected outcomes before seeing implementation. Keep workers from launching separate debriefs or publishing on their own. Without delegation, sequence these passes and disclose the missing independence.
-5. Integrate and review the combined diff for regressions, code quality, permissions and cross-module effects. Run feature-assumptions and feature-verify when available. Otherwise reconstruct undocumented behaviour from the diff and compare each story to observed results. Resolve clear in-scope contradictions, record the change and rerun affected checks. Bring unresolved choices together once. Wait on decisions that change behaviour.
-6. Have the original builder explain the result where possible. Deliver one feature-debrief per review group, incorporating the decisions already settled. Without that skill cover gaps, remaining decisions, change evidence and a behaviour quiz. Recheck after corrections.
-7. Within explicit authorization, publish using the approved stack plan. Track CI and applicable reviews against the latest head using the host's watch mechanism. If Greptile 5/5 is requested, require that score on the current change. Investigate feedback, fix valid issues and reverify. Escalate disputed findings, unavailable checks or repeated failures without progress. Never change behaviour just to raise a score. Merge only when authorized and gates pass. Report merge, deploy and live verification separately.
+## One approved PR per execution thread
+
+Resume from the approved handoff. Check scope, story IDs, decisions, dependencies, base and publication permissions. Keep the agreed grouping. Return missing approvals to planning. Never relaunch this thread or repeat the brief. Track the head, owners, evidence, unresolved decisions and review state. Test uncertain technical dependencies early.
+
+## Start two workers in parallel
+
+You are the integration owner and assumption auditor. Do not spawn a third auditor. Give each worker the original request, approved stories and constraints, project rules and a clear file boundary. Keep worker contexts separate. Neither worker publishes, merges, delegates or starts a debrief.
+
+- **Builder** implements the approved behaviour and owns corrections. Use feature-assumptions to log decisions continuously. Keep the log and rationale separate from the diff and out of progress messages until requested. Escalate critical unknowns immediately.
+- **Verifier** uses feature-verify. Derive and record expected results from the approved stories before reading the implementation or builder tests. Own independent acceptance tests and applicable formal proofs. Check actual behaviour, regressions and failure paths. Report evidence and limitations by story ID. Repeat affected checks after corrections.
+
+If capacity is limited, queue work. If delegation is unavailable, disclose the loss of independence and conduct separate passes without claiming independent review.
+
+## Audit and correct
+
+Inspect the integrated diff against the approved base, including new files and cross-module effects. Apply feature-assumptions yourself. Record your findings before requesting the builder log or reading explanations. Disclose any prior exposure or code you authored. Reconcile both lists and verifier findings. Check combined defaults, permissions, compatibility and unintended side effects.
+
+Route clear in-scope defects to the builder and recheck fixes with the verifier. Pause affected work for critical risks. Batch unresolved product choices for the user, record established conventions for debrief and flag changes affecting other PRs. Continue independent work.
+
+## Review before debrief
+
+1. With permission, push and open the PR. Use the host's review watch mechanism. Require passing CI and Greptile 5/5 on the current head. Investigate findings, fix valid issues and reverify. Escalate disputed findings, unavailable checks or repeated lack of progress. Never change behaviour solely for a score. If publishing is unauthorized, report readiness and wait. Honour explicit local-only debrief requests and disclose omitted gates.
+2. After both gates pass, recheck the final integrated version with the verifier and audit changes since the previous pass yourself. A new head invalidates earlier approvals from automated checks. Repeat until evidence matches the current head.
+3. Run feature-debrief in this PR thread with the builder's explanation, settled decisions, review fixes, remaining risks and quiz. If debrief changes code, repeat corrections, review gates and final verification. Present only the delta and resume any unfinished stages.
+4. Stop before merge unless explicitly authorized. Confirm the reviewed head still matches. Report merge, deployment and live verification separately.

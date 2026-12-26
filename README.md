@@ -70,7 +70,13 @@ Say "skip" or "just build it" to skip the brief.
 1. **Four questions**, one at a time: what, why, who and what you'll sacrifice.
 2. **A short brief** with only your answers, the scope and what's out of scope.
 3. **A small PR plan**: 3 to 5 PRs, one line each, in order. If the work needs more, the agent asks you to cut the scope.
-4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. When you approve a PR, a subagent starts building it while you review the next one.
+4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. Approval records the plan. You can keep planning or say “Start PR 1 in a separate T3 Code thread.”
+
+### After approval
+
+Each requested PR thread runs one builder and one independent verifier. The orchestrator audits the diff before reading the builder’s decision log. It batches product questions and escalates critical risks immediately.
+
+To authorize publication too, say “Start each approved PR in its own T3 Code thread, push and open PRs, and address review feedback. Ask before merging.” After CI passes and Greptile scores the current head 5/5, the orchestrator reverifies and runs the debrief. Later fixes go through the same checks with a shorter review covering only changes.
 
 ### What the debrief contains
 

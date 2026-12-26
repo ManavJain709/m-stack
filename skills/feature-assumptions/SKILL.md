@@ -15,7 +15,7 @@ Keep a running log in the task record or agreed project artifact. Include minor 
 
 ## Independent discovery
 
-Start with the original request, accepted revisions and the actual change. With permitted delegation, give a fresh reviewer these inputs without the author's rationale or log. Otherwise do a separate pass and label it self-review. For review-only requests make no edits.
+Start with the original request, accepted revisions and the actual change. Under feature-orchestrate, the main orchestrator performs this pass itself before requesting the builder log. Builders only log decisions. Do not delegate a second audit. For standalone audits, use a fresh reviewer when permitted, withholding the author's rationale and log. Otherwise do a separate pass and label it self-review. For review-only requests make no edits.
 
 1. Establish the base and head. Include relevant staged, unstaged and new files. Trace changed values through callers, storage, jobs and user-visible output. Inspect omitted paths as well as additions.
 2. Derive concrete examples for missing, zero, conflicting, delayed and repeated inputs. Check implicit schema defaults, sorting, truncation, timezone, retries, cancellation, partial success, permissions and older clients where relevant. Combine individually small defaults into realistic journeys.
