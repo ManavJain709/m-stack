@@ -5,9 +5,11 @@ description: Log product decisions during implementation or independently discov
 
 # Find decisions that slipped into code
 
+First read the [shared decision protocol](records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+
 ## During implementation
 
-Keep a running log in the task record or agreed project artifact. Include minor choices even when they seem obvious. Each entry needs an ID, story, triggering input, observable outcome, source, alternative, consequence, code pointer and decision state. Separate product approval from evidence that the behaviour exists.
+Keep a private working log until independent review. The shared record holds only settled choices. Include minor choices even when they seem obvious. Each entry needs an ID, story, triggering input, observable outcome, source, alternative, consequence, code pointer and decision state. Separate product approval from evidence that the behaviour exists.
 
 - Pause affected work for unclear permissions, privacy, money, irreversible effects or costly architecture choices. Continue independent work.
 - Where allowed, implement reversible defaults provisionally, mark them pending and batch for review before shipping. Respect project rules requiring earlier clarification.
@@ -21,6 +23,6 @@ Start with the original request, accepted revisions and the actual change. Under
 2. Derive concrete examples for missing, zero, conflicting, delayed and repeated inputs. Check implicit schema defaults, sorting, truncation, timezone, retries, cancellation, partial success, permissions and older clients where relevant. Combine individually small defaults into realistic journeys.
 3. Write findings before reading the builder log. Then reconcile both lists against approved stories. Classify as explicit, inherited, provisional, undocumented or contradictory. Cite file and line, evidence and the affected user. Flag uncertainty.
 4. Present a numbered batch of unresolved decisions ordered by consequence. Give the current outcome, alternative and recommendation for each. Summarize settled choices with an accessible full record. Ask once for corrections by number. Never infer acceptance from silence.
-5. Record the response, update affected stories and recheck code, tests and proofs. Revisit only new or changed decisions.
+5. Append newly approved choices to the shared record when writing is allowed, update affected stories and recheck code, tests and proofs. Revisit only new or changed decisions.
 
 Example — A missing year selects this year. A past date rolls forward. A correction creates another draft. Check a December invitation for January followed by a correction. Show how many drafts remain and their dates.

@@ -5,6 +5,8 @@ description: After you finish building a feature, fix, or refactor, run this as 
 
 # Feature debrief
 
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+
 You just built something. The user now owns code they did not write line by line. This debrief closes that gap in four stages, one at a time: what their request left out, what you decided for them, what changed, and then a check that they understand it.
 
 Write for the person who will maintain this code, review the PR, or get paged about it. Be specific and honest. A review that says "everything went great" does not help them.
@@ -57,7 +59,7 @@ When the user replies:
 
 ### Stage 2: Decisions and assumptions
 
-Group previously reviewed choices in a short recap with a pointer to the decision record. Explain each new or changed choice and show how small defaults interact. If all are settled, say so and continue to Stage 3 without another approval. The user only confirms or objects; they do not have to give reasons.
+Append newly confirmed or revised choices to the shared record after the user responds. Group previously reviewed choices in a short recap with a pointer to the decision record. Explain each new or changed choice and show how small defaults interact. If all are settled, say so and continue to Stage 3 without another approval. The user only confirms or objects; they do not have to give reasons.
 
 - **Decisions**: choices where you picked between real options (library, data shape, where code lives, naming, UX behavior, what to leave out). For each one, give the choice, the main other option, and why you picked this one.
 - **Assumptions**: things you took to be true (how the user wants it to behave, what data looks like in production, that an API behaves a certain way). For each one, say why you assumed it and mark it **verified** (say how you checked) or **unverified**. Do not hide unverified ones; they matter most.

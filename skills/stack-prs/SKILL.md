@@ -5,6 +5,8 @@ description: Plan 3 to 5 pull requests grouped by the job the user is doing, or 
 
 # Stack PRs
 
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+
 Optimize for the human reviewing behaviour. A single PR is a valid plan.
 
 ## Hard rules

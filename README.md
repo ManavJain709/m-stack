@@ -4,6 +4,7 @@ Review product behaviour across a feature, including the small choices made duri
 
 | Skill | What it does |
 | --- | --- |
+| [setup-greptile](skills/setup-greptile/SKILL.md) | Tailor Greptile engineering checks to the repository. |
 | [feature-brief](skills/feature-brief/SKILL.md) | Ask four questions one at a time, write a short brief and a small PR plan, then approve the PRs one at a time. |
 | [feature-orchestrate](skills/feature-orchestrate/SKILL.md) | Coordinate parallel work, track dependencies and carry approved work through review. |
 | [feature-assumptions](skills/feature-assumptions/SKILL.md) | Log decisions and independently reconstruct hidden behaviour from the diff. |
@@ -55,6 +56,7 @@ For other agents that read `SKILL.md`, use the [skills CLI](https://github.com/v
 The skills trigger on their own: the brief when you ask for a new feature, and the debrief when a non-trivial change is done. You can also call them directly. In Claude Code, add the plugin name, as in `/mstack:feature-brief`:
 
 ```
+/setup-greptile
 /feature-brief add a waitlist when an event is full
 /feature-orchestrate build the approved waitlist stories with parallel agents
 /feature-assumptions audit the current diff
@@ -65,9 +67,15 @@ The skills trigger on their own: the brief when you ask for a new feature, and t
 
 Say "skip" or "just build it" to skip the brief.
 
+### Across threads and PRs
+
+Each workflow reads [shared decisions](skills/feature-assumptions/records.md) from the primary checkout’s `context/decisions/<feature>.md`. Linked worktrees share that file. Separate clones and remote agents need an explicit handoff for untracked records. Approved entries preserve the choice, reason, date, source and reopening conditions. The optional Python 3.9+ Unix helper serializes updates and rejects stale writes.
+
+Run `/setup-greptile` in a target repository to generate scoped engineering review rules. Greptile needs access to the committed rules and an active integration. The orchestrator still audits product decisions independently.
+
 ### How the brief works
 
-1. **Four questions**, one at a time: what, why, who and what you'll sacrifice.
+1. **Four questions**, skipping settled answers: what, why, who and what you'll sacrifice.
 2. **A short brief** with only your answers, the scope and what's out of scope.
 3. **A small PR plan**: 3 to 5 PRs, one line each, in order. If the work needs more, the agent asks you to cut the scope.
 4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. Approval records the plan. You can keep planning or say “Start PR 1 in a separate T3 Code thread.”

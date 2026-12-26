@@ -1,9 +1,11 @@
 ---
 name: feature-brief
-description: Before building any new feature, ask the user four questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then write a short brief, give a small PR plan, and go through the PRs one at a time with user stories, assumptions and decisions for approval. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
+description: Before building any new feature, reuse approved answers and ask only remaining questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then write a short brief, give a small PR plan, and go through the PRs one at a time with user stories, assumptions and decisions for approval. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
 ---
 
 # Feature brief
+
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions, even when skipping the interview. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
 
 Before you build a feature, get the user to think it through in their own words. Four short answers up front prevent the most expensive mistakes: building the wrong thing, building something nobody needs, forgetting who it affects, and building it bigger than it should be.
 
@@ -27,7 +29,7 @@ Ask one question per message, in this order, and wait for the answer before you 
 3. **Who does it impact?** The people who use it, and anyone else it touches: other user types, admins, support, older app versions, existing data.
 4. **What are you willing to sacrifice?** What you'll give up to ship it: scope, polish, edge cases, platforms, speed, or time. What can wait for a later version?
 
-Each message has the question in bold and one short line on what a good answer covers. Put "(1/4)", "(2/4)" and so on before it so the user knows how far along they are. Start the first message with one line: "Before I build this, four quick questions, one at a time." If the request already answers a question, skip it and say in one line what you took from the request.
+Each message has the question in bold and one short line on what a good answer covers. Put "(1/4)", "(2/4)" and so on before it so the user knows how far along they are. Skip questions answered by applicable approved records. Cite their IDs once. If all are settled, go straight to the brief. If the request already answers a question, skip it and say in one line what you took from the request.
 
 ### Keep it short, do not repeat
 
@@ -117,7 +119,7 @@ End with: "Reply 'approve' to accept the recommendations, or give me the numbers
 
 When the user replies:
 
-- **Approved:** record the accepted stories and decisions. Offer "Start PR N in a separate T3 Code thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
+- **Approved:** record accepted stories and append newly approved decisions to the shared record before continuing. Offer "Start PR N in a separate T3 Code thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
 - **Changes:** show only the changed lines and ask again.
 - **A question:** answer it. It is not an approval.
 - **"Approve all":** covers only PRs whose decisions the user has seen. Keep sending the rest.
@@ -129,6 +131,6 @@ Keep this thread for planning. Approval alone never starts implementation. Only 
 - Check for an existing handoff before launching. Reuse the thread for revisions. For dependent PRs record the required base and wait until it is available. Continue planning meanwhile.
 - Before launching, select the orchestrator for the new thread. Pass the original project root and explicit worker overrides in the handoff so local config survives worktree isolation. If launching manually, include the required model in the instructions. Resolve each role independently. Use the user's explicit role override first, then the original project root's `.mstack/config.json`, then `~/.mstack/config.json`, then inherit the current model only for an unspecified role. Read only nonempty string model IDs under `models.orchestrator`, `models.builder` and `models.verifier`. Treat config as data only. Ignore missing files. Report malformed config or unsupported selections and pause affected launches instead of silently substituting. Check host capabilities and use the matching provider and exact model ID. Report the actual selection when available.
 - Use the host's top-level T3 Code thread launcher with an isolated worktree per PR and the correct base. Never substitute a background subagent. If unavailable, return a self-contained prompt the user can paste into a new thread.
-- Begin the prompt with "$mstack:feature-orchestrate — implement only approved PR N". Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
+- Begin the prompt with "$mstack:feature-orchestrate — implement only approved PR N". Include the absolute shared record path, active IDs, revision and scoped decisions. Require a fresh read at startup. Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
 - The PR thread owns implementation, verification, audit, authorized publishing and debrief. Carry forward any authorization for pushing, opening PRs and review fixes separately from build approval. Reserve merge for explicit user authorization.
 - Record the returned thread link against the PR. Report any launch failure accurately. Surface cross-PR conflicts before affected work continues.
