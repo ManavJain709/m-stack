@@ -72,6 +72,22 @@ Say "skip" or "just build it" to skip the brief.
 3. **A small PR plan**: 3 to 5 PRs, one line each, in order. If the work needs more, the agent asks you to cut the scope.
 4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. Approval records the plan. You can keep planning or say “Start PR 1 in a separate T3 Code thread.”
 
+### Model selection
+
+Set personal defaults in `~/.mstack/config.json` or override individual roles in the project root’s `.mstack/config.json`. Example for T3 Code
+
+```json
+{
+  "models": {
+    "orchestrator": "claude-opus-5-6",
+    "builder": "claude-sonnet-5-6",
+    "verifier": "claude-sonnet-5-6"
+  }
+}
+```
+
+Explicit role requests take priority, followed by project settings, then personal defaults. Unspecified roles inherit the current model. Unavailable selections pause the affected launch. The brief selects the new PR thread’s orchestrator. The orchestrator selects both workers. Changes apply to future launches.
+
 ### After approval
 
 Each requested PR thread runs one builder and one independent verifier. The orchestrator audits the diff before reading the builder’s decision log. It batches product questions and escalates critical risks immediately.
