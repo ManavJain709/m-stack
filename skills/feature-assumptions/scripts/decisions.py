@@ -2,6 +2,8 @@
 import argparse
 import fcntl
 import hashlib
+from fnmatch import fnmatchcase
+from functools import cache
 import os
 from pathlib import Path
 import re
@@ -10,21 +12,84 @@ import sys
 import tempfile
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("feature")
-parser.add_argument("--append", metavar="REVISION", help="read new Markdown from stdin")
+parser.add_argument("feature", nargs="?")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--active", action="store_true")
+mode.add_argument("--matching", nargs="+", metavar="PATH")
+mode.add_argument("--append", metavar="REVISION", help="read new Markdown from stdin")
 args = parser.parse_args()
-if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", args.feature):
+if args.matching and args.feature:
+    parser.error("--matching scans all features")
+if not args.matching and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", args.feature or ""):
     parser.error("Use a lowercase hyphenated feature name")
 
 listing = subprocess.check_output(["git", "worktree", "list", "--porcelain", "-z"])
 first = os.fsdecode(listing.split(b"\0", 1)[0].removeprefix(b"worktree "))
-root = Path(first)
+root = Path(first).resolve()
 if not (root / ".git").exists():
     parser.error("No primary checkout. Use the original project root from the handoff.")
 folder = root / "context" / "decisions"
-path = folder / (args.feature + ".md")
-if folder.resolve() != folder or path.is_symlink():
+if (root / "context").is_symlink() or folder.is_symlink():
     parser.error("Refusing redirected decision paths")
+
+
+def read(path):
+    if path.is_symlink():
+        parser.error(f"Refusing redirected decision path {path}")
+    return path.read_bytes() if path.exists() else b""
+
+
+def active(data):
+    entries = {}
+    retired = set()
+    for block in re.split(r"(?m)(?=^## )", data.decode()):
+        if not block.strip():
+            continue
+        if not block.startswith("## "):
+            parser.error("Unexpected text before first decision. Read the full record.")
+        key = block[3:].splitlines()[0].split("|")[0].strip()
+        if not key or key in entries:
+            parser.error(f"Missing or duplicate decision ID {key}")
+        fields = dict(re.findall(r"(?m)^- ([^:\n]+):[ \t]*(.*)$", block))
+        for old in fields.get("Supersedes", "").split(","):
+            old = old.strip()
+            if old and old != "none":
+                if old not in entries:
+                    parser.error(f"Unknown earlier decision {old}")
+                retired.add(old)
+        entries[key] = (block.strip(), fields)
+    for key, (block, fields) in entries.items():
+        if key not in retired:
+            yield key, block, fields
+
+
+def matches(pattern, path):
+    parts, names = pattern.split("/"), path.removeprefix("./").split("/")
+
+    @cache
+    def visit(i, j):
+        if i == len(parts):
+            return j == len(names)
+        if parts[i] == "**":
+            return visit(i + 1, j) or (j < len(names) and visit(i, j + 1))
+        return (j < len(names) and fnmatchcase(names[j], parts[i])
+                and visit(i + 1, j + 1))
+
+    return visit(0, 0)
+
+
+if args.matching:
+    for path in sorted(folder.glob("*.md")):
+        for key, _, fields in active(read(path)):
+            patterns = fields.get("Paths", "").split(",")
+            if any(matches(g.strip(), name) for g in patterns if g.strip()
+                   for name in args.matching):
+                print(f"{path.name} | {key}")
+                for label in ("Choice", "Reopen when"):
+                    print(f"- {label}: {fields.get(label, 'unknown')}")
+    sys.exit()
+
+path = folder / (args.feature + ".md")
 
 
 def revision(data):
@@ -32,9 +97,9 @@ def revision(data):
 
 
 if args.append is None:
-    data = path.read_bytes() if path.exists() else b""
+    data = read(path)
     print(path, revision(data))
-    print(data.decode())
+    print("\n\n".join(block for _, block, _ in active(data)) if args.active else data.decode())
 else:
     entry = sys.stdin.buffer.read().strip()
     if not entry:
@@ -43,13 +108,18 @@ else:
     lock = os.open(folder, os.O_RDONLY)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        data = path.read_bytes() if path.exists() else b""
+        data = read(path)
         if revision(data) != args.append:
             parser.error("Record changed. Reread and reconcile before appending.")
         updated = data.rstrip() + (b"\n\n" if data else b"") + entry + b"\n"
-        with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
-            tmp.write(updated)
-        os.replace(tmp.name, path)
+        tmp = tempfile.NamedTemporaryFile(dir=folder, delete=False)
+        try:
+            with tmp:
+                tmp.write(updated)
+            os.replace(tmp.name, path)
+        except BaseException:
+            os.unlink(tmp.name)
+            raise
         print(path, revision(updated))
     finally:
         os.close(lock)

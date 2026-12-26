@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last seat · m-stack</title>
+<style>
+body{max-width:800px;margin:auto;font:15px/1.5 var(--font-sans,system-ui);color:var(--foreground,#202824)}
+*{box-sizing:border-box}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+small,code{font:12px var(--font-mono,monospace)}small{letter-spacing:.09em;text-transform:uppercase}
+h1{font-size:27px;letter-spacing:-1px;margin:6px 0}h2{font-size:20px;margin:6px 0}p{margin:8px 0 14px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--border,#ccc);border-radius:9px;padding:8px 12px;cursor:pointer}
+button[aria-current=true]{border-color:var(--chart-2,#24846e);font-weight:600}button:hover,button[aria-current=true]{background:var(--accent-surface,#d6f1e6);color:var(--accent-foreground,#164537)}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0}nav button{font-size:12px;padding:8px 0}
+section{padding:16px;background:var(--secondary,#f3f5f4);border-radius:var(--radius,14px);margin:12px 0}
+.seats{display:flex;gap:5px;margin:14px 0}.seats i{flex:1;height:24px;border-radius:7px 7px 3px 3px;background:var(--chart-2,#24846e)}.seats i:last-child{background:transparent;border:2px dashed var(--muted-foreground,#82958c)}
+#choices{display:flex;gap:6px;flex-wrap:wrap}#result{border-left:3px solid var(--chart-2,#24846e);padding-left:12px;margin-top:16px;min-height:65px}
+footer{margin:16px 0}#next{background:var(--primary,#174f41);color:var(--primary-foreground,white)}button:disabled{opacity:.4}
+@media(max-width:550px){nav{grid-template-columns:repeat(4,1fr)}.row{flex-wrap:wrap}body{font-size:14px}}
+</style>
+<header><small>m-stack / simulation</small><button onclick="resetDemo()">Restart ↺</button></header>
+<h1>The last seat</h1>
+<div class="row"><span>9 of 10 seats taken</span><label>Request <select id="party"><option value="2">Guest + 1</option><option value="1">Guest alone</option></select></label></div>
+<div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<nav aria-label="Skills"></nav>
+<main><code id="tag"></code><h2 id="title"></h2><p id="intro"></p>
+<section><strong id="ask"></strong><p id="hint"></p><div id="choices"></div><div id="result" aria-live="polite"></div></section></main>
+<footer><button id="back">← Back</button><small id="count"></small><button id="next"></button></footer>
+<script>
+const el=id=>document.getElementById(id),nav=document.querySelector('nav')
+let step=0,fixed=false,answers={}
+function pages(){
+const pair=el('party').value==='2', expected=pair?'pending':'confirmed'
+return [
+['Brief','feature-brief','Turn a request into a plan','“Let guests request a spot when my event fills up.” The brief checks prior decisions, then asks only what’s missing.','Explore the four questions','Choose a question to hear the host’s answer.',[
+['What?','A waitlist where I approve requests.'],['Why?','I lose requests in chat after cancellations.'],['Who?','Hosts, guests and companions. Keep existing RSVPs intact.'],['Trade-off?','Leave automatic promotion and notifications for later.']]],
+['Stack','stack-prs','Split the work into reviewable changes','Each pull request (PR) delivers one job. Select a PR to see its dependency and acceptance rule.','Request → Review → Result','The host approves each part separately.',[
+['PR 1','Request a place. Retrying must leave exactly one pending request.'],['PR 2','Review a group. Requires PR 1’s saved party size. Approve everyone together.'],['PR 3','See the result. Requires PR 2’s approval state. Refresh must show the latest status.']]],
+['Rules','setup-greptile','Give the code reviewer a concrete rule','This optional setup writes project-specific engineering checks for Greptile. The host decides the product policy.','Which rule would catch a risky write?','Compare two possible review instructions.',[
+['Check quality','Too vague. The reviewer has no specific failure to look for.'],['Check retries','Flag an approval that can reserve seats twice when the host retries. Inspect the write and its retry test.']]],
+['Run','feature-orchestrate','Choose how the work runs','The coordinator keeps expectations separate from the builder’s reasoning and tracks corrections.','What can your coding tool run?','The expected result for this request is '+expected+'.',[
+['Worktrees','Builder and verifier start separately. The verifier records expectations before seeing the integrated change.'],['One checkout','Verifier writes expectations first. Builder edits next. Verifier then audits the frozen diff.'],['Solo','Write expectations, build, inspect the diff, then write the decision log. This is self-review.']]],
+['Audit','feature-assumptions','Find the hidden decision','The host replaced “one seat per request” with “one seat per person.” The audit checks what the code actually counts.','Which path changed?','Active decision · waitlist-002',[
+['src/capacity.py','Path match. Can hosts now split groups? No. Keep the whole-group rule and check the seat calculation.'],['styles/button.css','No path match. Still check related behaviour by concept. A style-only edit leaves the seat rule alone.']]],
+['Test','feature-verify','Try to break the builder’s fix','The first build counts only the lead guest. Switch the request above to see why a solo test can miss the bug.','Expected · '+expected,'Simulated test_output · python3 -m unittest tests.test_waitlist',[
+['Run original',pair?'FAIL · Expected pending, observed confirmed. Two people would take attendance to 11/10.':'PASS · Confirmed at 10/10. Try Guest + 1 to exercise the missing case.'],['Apply fix & rerun','PASS · Count the whole party. '+(pair?'Both stay pending at 9/10.':'One guest confirmed at 10/10.')]]],
+['Debrief','feature-debrief','Explain what still needs checking', (fixed?'The selected example passed after the fix.':'The corrected build hasn’t been tested here yet.')+' Older-client refresh still needs a manual check. The report keeps that risk visible.','Quiz · Can a guest plus one take the last seat?','Check your understanding of the approved rule.',[
+['Yes','That would put 11 people in 10 seats. The group needs two free seats.'],['No','Correct. Both stay pending. If they retry, the host still sees one request.']]]]}
+function draw(){
+const list=pages(),[label,tag,title,intro,ask,hint,choices]=list[step]
+nav.replaceChildren()
+list.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-current',i===step);b.onclick=()=>{step=i;draw()};nav.append(b)})
+for(const [id,value] of Object.entries({tag,title,intro,ask,hint,count:(step+1)+' / 7',next:step===6?'Start over':'Next · '+list[step+1][0]+' →'}))el(id).textContent=value
+el('back').disabled=!step
+el('choices').replaceChildren()
+choices.forEach(([name,msg],i)=>{let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-current',answers[step]===i);b.onclick=()=>{answers[step]=i;if(step===5&&i===1)fixed=true;draw()};el('choices').append(b)})
+el('result').textContent=choices[answers[step]]?.[1]||'Select an option to see the outcome.'
+}
+function resetDemo(){step=0;answers={};fixed=false;el('party').value='2';draw()}
+el('party').onchange=()=>{delete answers[5];fixed=false;draw()}
+el('next').onclick=()=>{if(step===6)return resetDemo();step++;draw()}
+el('back').onclick=()=>{step--;draw()}
+draw()
+</script></html>

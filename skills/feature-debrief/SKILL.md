@@ -32,6 +32,8 @@ If the user asks to see everything at once, or says "skip" to a stage, do what t
 
 ### Stage 1: What you may have missed
 
+Automatically include every `manual_check_required` item with story ID, missing check and consequence. Include triggered or uncertain reopening conditions from the audit.
+
 Act as a product reviewer looking at the feature the user asked for. What did the user not think of that this feature still needs? These are things the feature is still missing, not a list of what you did. Things you already handled go in Stage 2 as decisions.
 
 Walk through the feature as a real user would, screen by screen and step by step, and look for:
@@ -76,6 +78,8 @@ When the user replies:
 - Once they are fine, go to Stage 3.
 
 ### Stage 3: Change report
+
+Carry every `manual_check_required` item into this report. Keep unresolved checks under risks even after approval. For resolved items show replacement evidence. Report reopening outcomes by ID.
 
 Lead with failed or unverified stories, then link each remaining outcome to evidence. Distinguish formal proof, exercised examples and untested assumptions. Report the change as it stands now, including anything changed in Stages 1 and 2.
 

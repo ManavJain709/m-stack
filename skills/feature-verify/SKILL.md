@@ -19,6 +19,17 @@ Pin the story revision, code version and environment. Derive expected results fr
 
 ## Return evidence
 
-Give one row per criterion with story ID, input, expected, observed, evidence pointer or reproduction command, status and remaining limits. Use proved, tested, failed, blocked or unchecked. Show failures and unknowns first. For visible flows include a short demo when useful, clearly labelled live or simulated. Redact private data.
+Prose alone never verifies a claim. Attach one or more explicit tags per criterion, with concrete evidence for the current version.
+
+- `test_output` — exact command run and observed result or relevant output.
+- `diff_line` — file and line range implementing the specific change.
+- `runtime_trace` — observed log, HTTP response or UI result with reproduction context.
+- `static_analysis` — inspected paths and line ranges plus the reasoning or analyzer result.
+- `formal_proof` — property, proof artifact, command, result and assumptions.
+- `manual_check_required` — specify the missing check and expected result. The claim remains unverified even alongside other tags until checked.
+
+Source evidence supports inspection claims only. Require execution evidence for runtime outcomes. Record intent separately by decision ID.
+
+Give one row per criterion with story ID, input, expected, observed, evidence pointer or reproduction command, status and remaining limits. Use inspected, proved, tested, failed, blocked or unchecked. Show failures and unknowns first. For visible flows include a short demo when useful, clearly labelled live or simulated. Redact private data.
 
 Check the integrated change and relevant regressions. Reproduce ambiguous failures on the base. After edits invalidate affected results and rerun them against the new version. Keep unresolved assumptions visible even when every test passes.

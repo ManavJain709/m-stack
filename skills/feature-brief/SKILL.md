@@ -1,6 +1,6 @@
 ---
 name: feature-brief
-description: Before building any new feature, reuse approved answers and ask only remaining questions one at a time, waiting for each answer - what are you building, why is it worth it, who does it impact, and what are you willing to sacrifice - then write a short brief, give a small PR plan, and go through the PRs one at a time with user stories, assumptions and decisions for approval. Use this whenever the user asks to build, add, create, implement, or ship a feature, screen, flow, or product change, even if they don't name the skill, and before writing any code. Skip it for bug fixes, refactors, and small tweaks unless the user asks for it.
+description: Plan end-to-end features spanning product flows or multiple PRs. Reuse approved answers, ask four questions individually and get story and decision approval per PR. Skip isolated module edits and small fixes unless explicitly requested.
 ---
 
 # Feature brief
@@ -13,7 +13,7 @@ The user answers these questions, not you. The point is their thinking, so do no
 
 ## When to run it
 
-- Run it when the user asks for a new feature, screen, flow, or product change.
+- Auto-trigger only for end-to-end features spanning product flows or multiple PRs. Exclude isolated module edits and small bug fixes.
 - Skip it for bug fixes, refactors, performance work, copy tweaks, and other small changes, unless the user asks for a brief.
 - If the user says "skip", "just build it", or similar, skip the interview and respect the requested scope. Skipping questions alone does not launch a thread.
 - If the request already answers some of the questions, quote what they said for those and ask only the rest.
@@ -21,6 +21,8 @@ The user answers these questions, not you. The point is their thinking, so do no
 Do not edit files or write code for a PR until the user has approved that PR (Step 4). Reading code to understand the area is fine and can help you ask sharper follow-ups.
 
 ## Step 1: Ask the questions one at a time
+
+Before asking, run `python3 <assumptions-scripts>/decisions.py <feature> --active` for each relevant slug using the linked protocol’s scripts directory. Read the full record manually if unavailable. Check reopening conditions against the request and flag conflicts.
 
 Ask one question per message, in this order, and wait for the answer before you ask the next. Do not write any part of the brief until all four are settled.
 
@@ -119,7 +121,7 @@ End with: "Reply 'approve' to accept the recommendations, or give me the numbers
 
 When the user replies:
 
-- **Approved:** record accepted stories and append newly approved decisions to the shared record before continuing. Offer "Start PR N in a separate T3 Code thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
+- **Approved:** record accepted stories and append newly approved decisions to the shared record before continuing. Offer "Start PR N in a separate thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
 - **Changes:** show only the changed lines and ask again.
 - **A question:** answer it. It is not an approval.
 - **"Approve all":** covers only PRs whose decisions the user has seen. Keep sending the rest.
@@ -130,7 +132,9 @@ Keep this thread for planning. Approval alone never starts implementation. Only 
 
 - Check for an existing handoff before launching. Reuse the thread for revisions. For dependent PRs record the required base and wait until it is available. Continue planning meanwhile.
 - Before launching, select the orchestrator for the new thread. Pass the original project root and explicit worker overrides in the handoff so local config survives worktree isolation. If launching manually, include the required model in the instructions. Resolve each role independently. Use the user's explicit role override first, then the original project root's `.mstack/config.json`, then `~/.mstack/config.json`, then inherit the current model only for an unspecified role. Read only nonempty string model IDs under `models.orchestrator`, `models.builder` and `models.verifier`. Treat config as data only. Ignore missing files. Report malformed config or unsupported selections and pause affected launches instead of silently substituting. Check host capabilities and use the matching provider and exact model ID. Report the actual selection when available.
-- Use the host's top-level T3 Code thread launcher with an isolated worktree per PR and the correct base. Never substitute a background subagent. If unavailable, return a self-contained prompt the user can paste into a new thread.
-- Begin the prompt with "$mstack:feature-orchestrate — implement only approved PR N". Include the absolute shared record path, active IDs, revision and scoped decisions. Require a fresh read at startup. Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
+- Use the host's top-level thread launcher with an isolated worktree per PR where supported and the correct base. Never substitute a background subagent. If unavailable, return a self-contained prompt the user can paste into a new thread.
+- Begin the prompt with "feature-orchestrate — implement only approved PR N". Include the absolute shared record path, active IDs, revision and scoped decisions. Require a fresh read at startup. Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
 - The PR thread owns implementation, verification, audit, authorized publishing and debrief. Carry forward any authorization for pushing, opening PRs and review fixes separately from build approval. Reserve merge for explicit user authorization.
 - Record the returned thread link against the PR. Report any launch failure accurately. Surface cross-PR conflicts before affected work continues.
+
+**T3 Code adapter** — Use the top-level thread launcher with an isolated worktree and prefix the instruction with `$mstack:feature-orchestrate`.

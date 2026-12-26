@@ -9,7 +9,7 @@ First read the [shared decision protocol](records.md) and applicable active deci
 
 ## During implementation
 
-Keep a private working log until independent review. The shared record holds only settled choices. Include minor choices even when they seem obvious. Each entry needs an ID, story, triggering input, observable outcome, source, alternative, consequence, code pointer and decision state. Separate product approval from evidence that the behaviour exists.
+Keep a private working log until independent review. In single-session orchestration, defer writing this log until after the raw diff audit. The shared record holds only settled choices. Include minor choices even when they seem obvious. Each entry needs an ID, story, triggering input, observable outcome, source, alternative, consequence, code pointer and decision state. Separate product approval from evidence that the behaviour exists.
 
 - Pause affected work for unclear permissions, privacy, money, irreversible effects or costly architecture choices. Continue independent work.
 - Where allowed, implement reversible defaults provisionally, mark them pending and batch for review before shipping. Respect project rules requiring earlier clarification.

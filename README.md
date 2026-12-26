@@ -2,6 +2,8 @@
 
 Review product behaviour across a feature, including the small choices made during coding. Install the whole workflow or use individual skills.
 
+[Walk through a waitlist feature](examples/walkthrough.md) · [Interactive demo](examples/walkthrough.html) (download and open locally)
+
 | Skill | What it does |
 | --- | --- |
 | [setup-greptile](skills/setup-greptile/SKILL.md) | Tailor Greptile engineering checks to the repository. |
@@ -53,7 +55,7 @@ For other agents that read `SKILL.md`, use the [skills CLI](https://github.com/v
 
 ## Use
 
-The skills trigger on their own: the brief when you ask for a new feature, and the debrief when a non-trivial change is done. You can also call them directly. In Claude Code, add the plugin name, as in `/mstack:feature-brief`:
+The skills trigger on their own: the brief for end-to-end features spanning product flows or multiple PRs, excluding isolated edits and small fixes, and the debrief when a non-trivial change is done. You can also call them directly. In Claude Code, add the plugin name, as in `/mstack:feature-brief`:
 
 ```
 /setup-greptile
@@ -98,7 +100,7 @@ Explicit role requests take priority, followed by project settings, then persona
 
 ### After approval
 
-Each requested PR thread runs one builder and one independent verifier. The orchestrator audits the diff before reading the builder’s decision log. It batches product questions and escalates critical risks immediately.
+With isolated worktrees the builder and verifier start in parallel. In one checkout a verifier subagent records expectations before the build and audits afterward. A single agent follows the same order and labels the result self-review. The orchestrator audits the diff before reading the builder’s decision log. It batches product questions and escalates critical risks immediately.
 
 To authorize publication too, say “Start each approved PR in its own T3 Code thread, push and open PRs, and address review feedback. Ask before merging.” After CI passes and Greptile scores the current head 5/5, the orchestrator reverifies and runs the debrief. Later fixes go through the same checks with a shorter review covering only changes.
 
@@ -114,3 +116,9 @@ The agent sends one stage per message and waits for your reply before the next.
 ## License
 
 MIT
+
+## Optional preflight
+
+Run `python3 scripts/doctor.py` from this checkout. To inspect another project, run the script by absolute path from that project. It checks Python 3.9+, Unix locking, Git worktrees, model config structure and decision directory permissions without creating files. Missing configs, omitted roles and Greptile rules are optional. Model availability is checked at launch.
+
+Run `python3 scripts/smoke.py` to check manifest parity and exercise the helpers in a temporary repository.

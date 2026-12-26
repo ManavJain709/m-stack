@@ -9,7 +9,7 @@
       "name": "mstack",
       "source": "./",
       "description": "Think a feature through before building it: a short brief, a small PR plan, then each PR's stories, assumptions and decisions one at a time.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "license": "MIT",
       "category": "productivity"
     }
