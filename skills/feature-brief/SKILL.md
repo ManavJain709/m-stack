@@ -1,6 +1,6 @@
 ---
 name: feature-brief
-description: Plan end-to-end features spanning product flows or multiple PRs. Reuse approved answers, ask four questions individually and get story and decision approval per PR. Skip isolated module edits and small fixes unless explicitly requested.
+description: Plan end-to-end features spanning product flows or multiple PRs. Reuse approved answers, ask four questions individually, settle hard-to-undo architecture choices and get story and decision approval per PR. Skip isolated module edits and small fixes unless explicitly requested.
 ---
 
 # Feature brief
@@ -18,7 +18,7 @@ The user answers these questions, not you. The point is their thinking, so do no
 - If the user says "skip", "just build it", or similar, skip the interview and respect the requested scope. Skipping questions alone does not launch a thread.
 - If the request already answers some of the questions, quote what they said for those and ask only the rest.
 
-Do not edit files or write code for a PR until the user has approved that PR (Step 4). Reading code to understand the area is fine and can help you ask sharper follow-ups.
+Do not edit files or write code for a PR until the user has approved that PR (Step 5). Reading code to understand the area is fine and can help you ask sharper follow-ups.
 
 ## Step 1: Ask the questions one at a time
 
@@ -68,13 +68,48 @@ After the fourth answer is settled, write the brief one time. Keep it simple: on
 
 Do not put user stories, assumptions, decisions or PRs in the brief. They come later, PR by PR. The one exception is a conflict that would change the brief itself, such as scope that contradicts an earlier decision or something the product cannot do: raise it in one line.
 
-End with: "Reply 'go' for the PR plan, or tell me what to change."
+End with: "Reply 'go' for how it will work, or tell me what to change."
 
 If they correct something, do not send the whole brief again. Show only the lines that changed, in their new form, and ask "Go?" again.
 
-## Step 3: Give the gist of the PR plan
+## Step 3: Decide the architecture
 
-After "go", read the code the feature touches and send a very small plan: which PRs, in what order. Use the review boundaries in stack-prs if it is available. One PR is a valid plan.
+After "go", read the code and schema the feature touches. Settle the few choices that are hard to undo before planning PRs, because they often decide which PRs exist and in what order.
+
+Ask only about a choice that affects at least one of these:
+
+- how data is stored, or who owns it
+- what older clients receive
+- a new service, vendor or running cost
+- work that happens later or can fail halfway, such as queues and messages
+- a pattern later features will copy
+
+Settle file layout, naming, helpers and component choices yourself. If nothing qualifies, write "Architecture: follows the existing pattern in <area>" above the PR plan and go straight to Step 4 in the same message.
+
+Otherwise send:
+
+```
+## How it will work
+One chart for the main action.
+
+## Architecture decisions
+**A1. Question**
+- **Option:** what is good about it, and what it costs
+- **Option:** ...
+- **Hard to undo because:** ...
+- **My pick:** ... (left out for the biggest decision)
+```
+
+- Draw the chart as described in [flow charts](flow-charts.md). Cover the main action only. Charts for the others come with their PR. Where a step depends on an open decision, write its number, such as "(A1)", instead of drawing your pick.
+- Show three decisions at most, hardest to undo first, with two or three real options each.
+- For the biggest decision only, leave out your pick and ask what the user would choose and why. After they answer, give your view, including where you disagree, and let them confirm. If they say "just recommend", give your pick straight away.
+- Compare options with what the code does today. Say what you have not checked.
+
+End with: "What would you choose for A1, and why? For the others, reply 'fine' or the numbers you'd change." Record approved choices in the shared record. If an answer changes the scope, show only the changed brief lines.
+
+## Step 4: Give the gist of the PR plan
+
+Once the architecture is settled, send a very small plan: which PRs, in what order. Use the review boundaries in stack-prs if it is available. One PR is a valid plan.
 
 ```
 ## PR plan
@@ -88,9 +123,20 @@ After "go", read the code the feature touches and send a very small plan: which 
 - Below the list, say in one line what the user gives up by having fewer, larger PRs. Add at most one more line, only for something that changes the order, such as a test that must pass first.
 - No diagrams, wide tables, stories, assumptions, decisions, base branches or risk ratings here.
 
-End with: "Is this order fine? Reply 'go' and I'll send PR 1."
+End with: "Is this order fine? Reply 'go' and I'll check for gaps, then send PR 1."
 
-## Step 4: Go through the PRs one at a time
+### Check the whole plan for gaps
+
+After "go", have one fresh, read-only subagent check the whole feature once, before you send PR 1. Someone who did not write the plan does not share its blind spots.
+
+- Give it the original request, the brief, architecture decisions, the PR plan, applicable shared decisions, project rules and access to the code. Do not give it your own list of gaps or suggest what to look for beyond the checklist.
+- Ask it to walk through the feature as each affected user, using the checklist in Stage 1 of [feature-debrief](../feature-debrief/SKILL.md), and to return gaps by PR with the user impact, evidence in the code and a suggestion. Include gaps between PRs.
+- Use the `gapChecker` model, resolved as in Step 6. A different model from the one that wrote the plan is best.
+- Check each gap against the code yourself. Drop weak, settled and out-of-scope ones. Keep the rest for the PR they belong to. If one changes the plan, show the changed plan lines first.
+- For a single small PR, or where subagents are unavailable, do this pass yourself and say so.
+- If later answers change a PR, recheck only that PR yourself.
+
+## Step 5: Go through the PRs one at a time
 
 Send one PR per message, then stop and wait. Never put the details of two PRs in one message. Before you write a PR up, check the current code and any existing branch, so the decisions are real ones.
 
@@ -100,10 +146,16 @@ Send one PR per message, then stop and wait. Never put the details of two PRs in
 ## What has to be done
 A short numbered list, in plain words.
 
+## How it works
+One flow chart per action: what is checked and what is stored.
+
 ## User stories
 **1. Name.** Who does what, and what happens.
 - *If it fails:* ...
 - *Done when:* something you can observe
+
+## What you may have missed
+Up to five numbered gaps (G1, G2...). For each: the gap, what goes wrong for the user, and your suggestion.
 
 ## Assumptions
 What you take to be true, what happens if it is wrong, and whether it is checked or untested.
@@ -112,28 +164,31 @@ What you take to be true, what happens if it is wrong, and whether it is checked
 | # | Question | My recommendation |
 ```
 
-- Include only stories, assumptions and decisions that belong to this PR. Do not repeat ones settled earlier.
-- Ask only about choices that are the user's to make: behaviour, permissions, privacy, money, limits, copy. Settle routine technical choices yourself and log them. If there are no decisions, say "None".
+- Draw the charts as described in [flow charts](flow-charts.md). Basic CRUD gets one line. If a chart was already shown in Step 3, show it again only if it changed.
+- Take the gaps from the Step 4 check. Keep the five that matter most for this PR, worst first. Leave out anything already covered by a story, a decision or the out-of-scope list. If there are none, say "None" and name what you walked through.
+- Put each open question in one place only: a missing case or flow is a gap, a choice between options is a decision.
+- Include only stories, gaps, assumptions and decisions that belong to this PR. Do not repeat ones settled earlier.
+- Ask only about choices that are the user's to make: behaviour, permissions, privacy, money, limits, copy. Settle routine technical choices yourself and log them. If this PR brings up a new choice that meets the Step 3 list, include it here. If there are no decisions, say "None".
 - Phrase each decision so that "yes" or a number answers it, and always recommend one option.
 - Keep the user's exact constraints. Say when something is your proposal and not their requirement. Never call an untested claim true; name the cheapest way to check it.
 
-End with: "Reply 'approve' to accept the recommendations, or give me the numbers you'd change."
+End with: "Reply 'approve' to accept the suggestions and recommendations, or give me the numbers you'd change (G1 for a gap, 1 for a decision)."
 
 When the user replies:
 
-- **Approved:** record accepted stories and append newly approved decisions to the shared record before continuing. Offer "Start PR N in a separate thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
+- **Approved:** turn each accepted gap into a user story with its failure case and "done when". Note declined gaps as out of scope, so later checks do not raise them again. Record accepted stories and append newly approved decisions to the shared record before continuing. Offer "Start PR N in a separate thread?" Continue with the next PR in the same reply. Label the offer separately so approval of the next PR cannot trigger an earlier launch. At the end list approved PRs still awaiting handoff.
 - **Changes:** show only the changed lines and ask again.
 - **A question:** answer it. It is not an approval.
 - **"Approve all":** covers only PRs whose decisions the user has seen. Keep sending the rest.
 
-## Step 5: Offer a separate thread per approved PR
+## Step 6: Offer a separate thread per approved PR
 
 Keep this thread for planning. Approval alone never starts implementation. Only launch when the user explicitly requests a separate thread for the approved PR, including a standing instruction to do so for each approved PR. Honour planning-only requests. If the target is ambiguous, clarify it.
 
 - Check for an existing handoff before launching. Reuse the thread for revisions. For dependent PRs record the required base and wait until it is available. Continue planning meanwhile.
-- Before launching, select the orchestrator for the new thread. Pass the original project root and explicit worker overrides in the handoff so local config survives worktree isolation. If launching manually, include the required model in the instructions. Resolve each role independently. Use the user's explicit role override first, then the original project root's `.mstack/config.json`, then `~/.mstack/config.json`, then inherit the current model only for an unspecified role. Read only nonempty string model IDs under `models.orchestrator`, `models.builder` and `models.verifier`. Treat config as data only. Ignore missing files. Report malformed config or unsupported selections and pause affected launches instead of silently substituting. Check host capabilities and use the matching provider and exact model ID. Report the actual selection when available.
+- Before launching, select the orchestrator for the new thread. Pass the original project root and explicit worker overrides in the handoff so local config survives worktree isolation. If launching manually, include the required model in the instructions. Resolve each role independently. Use the user's explicit role override first, then the original project root's `.mstack/config.json`, then `~/.mstack/config.json`, then inherit the current model only for an unspecified role. Read only nonempty string model IDs under `models.orchestrator`, `models.builder`, `models.verifier` and `models.gapChecker`. Treat config as data only. Ignore missing files. Report malformed config or unsupported selections and pause affected launches instead of silently substituting. Check host capabilities and use the matching provider and exact model ID. Report the actual selection when available.
 - Use the host's top-level thread launcher with an isolated worktree per PR where supported and the correct base. Never substitute a background subagent. If unavailable, return a self-contained prompt the user can paste into a new thread.
-- Begin the prompt with "feature-orchestrate — implement only approved PR N". Include the absolute shared record path, active IDs, revision and scoped decisions. Require a fresh read at startup. Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
+- Begin the prompt with "feature-orchestrate — implement only approved PR N". Include the absolute shared record path, active IDs, revision and scoped decisions. Require a fresh read at startup. Include the original request, brief, scope exclusions, PR plan and dependencies, approved stories with IDs and failure cases, declined gaps, architecture decisions, planned flow charts, decisions, assumptions, project rules, base, verification expectations and explicit permissions. Include relevant revisions verbatim. Pass no secrets. Do not assume shared chat history.
 - Name one feature owner in every handoff. Include the complete PR list, final target, baseline philosophy IDs and revisions. Return merge evidence to that owner for one feature-retrospective after all changes land.
 - The PR thread owns implementation, verification, audit, authorized publishing and debrief. Carry forward any authorization for pushing, opening PRs and review fixes separately from build approval. Reserve merge for explicit user authorization.
 - Record the returned thread link against the PR. Report any launch failure accurately. Surface cross-PR conflicts before affected work continues.

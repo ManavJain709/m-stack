@@ -9,7 +9,7 @@
       "name": "mstack",
       "source": "./",
       "description": "Plan, build and verify features. Review merged work against product and feature philosophy and carry approved lessons into future briefs.",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "license": "MIT",
       "category": "productivity"
     }

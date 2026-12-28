@@ -7,11 +7,11 @@ Review product behaviour across a feature, including the small choices made duri
 | Skill | What it does |
 | --- | --- |
 | [setup-greptile](skills/setup-greptile/SKILL.md) | Tailor Greptile engineering checks to the repository. |
-| [feature-brief](skills/feature-brief/SKILL.md) | Ask four questions one at a time, write a short brief and a small PR plan, then approve the PRs one at a time. |
+| [feature-brief](skills/feature-brief/SKILL.md) | Ask four questions one at a time, settle hard-to-undo architecture choices, then approve a small PR plan one PR at a time. |
 | [feature-orchestrate](skills/feature-orchestrate/SKILL.md) | Coordinate parallel work, track dependencies and carry approved work through review. |
 | [feature-assumptions](skills/feature-assumptions/SKILL.md) | Log decisions and independently reconstruct hidden behaviour from the diff. |
 | [feature-verify](skills/feature-verify/SKILL.md) | Match each claim to evidence and flag unverified outcomes. |
-| [feature-debrief](skills/feature-debrief/SKILL.md) | Review gaps, remaining choices, evidence and a quiz once per business flow. |
+| [feature-debrief](skills/feature-debrief/SKILL.md) | Review gaps, choices and evidence, take a quiz and learn one new idea. Small fixes get one short report. |
 | [feature-retrospective](skills/feature-retrospective/SKILL.md) | Compare the whole merged feature with prior thinking and propose lessons for approval. |
 | [stack-prs](skills/stack-prs/SKILL.md) | Plan 3 to 5 PRs grouped by the job the user is doing, or restack existing ones. |
 
@@ -83,8 +83,9 @@ Run `/setup-greptile` in a target repository to generate scoped engineering revi
 
 1. **Four questions**, skipping settled answers: what, why, who and what you'll sacrifice.
 2. **A short brief** with only your answers, the scope and what's out of scope.
-3. **A small PR plan**: 3 to 5 PRs, one line each, in order. If the work needs more, the agent asks you to cut the scope.
-4. **One PR at a time**: what has to be done, user stories, assumptions and the decisions you need to make. Approval records the plan. You can keep planning or say “Start PR 1 in a separate T3 Code thread.”
+3. **Architecture**: a [flow chart](skills/feature-brief/flow-charts.md) of what is checked and stored, and at most three choices that are hard to undo. You pick first on the biggest one. Skipped when the feature follows an existing pattern.
+4. **A small PR plan**: 3 to 5 PRs, one line each, in order. If the work needs more, the agent asks you to cut the scope. A separate subagent then checks the whole plan for gaps.
+5. **One PR at a time**: what has to be done, flow charts, user stories, up to five gaps you may have missed, assumptions and the decisions you need to make. Gaps you accept become stories. Approval records the plan. You can keep planning or say “Start PR 1 in a separate T3 Code thread.”
 
 ### Model selection
 
@@ -95,27 +96,29 @@ Set personal defaults in `~/.mstack/config.json` or override individual roles in
   "models": {
     "orchestrator": "claude-opus-5-6",
     "builder": "claude-sonnet-5-6",
-    "verifier": "claude-sonnet-5-6"
+    "verifier": "claude-sonnet-5-6",
+    "gapChecker": "claude-sonnet-5-6"
   }
 }
 ```
 
-Explicit role requests take priority, followed by project settings, then personal defaults. Unspecified roles inherit the current model. Unavailable selections pause the affected launch. The brief selects the new PR thread’s orchestrator. The orchestrator selects both workers. Changes apply to future launches.
+Explicit role requests take priority, followed by project settings, then personal defaults. Unspecified roles inherit the current model. Unavailable selections pause the affected launch. The brief selects the new PR thread’s orchestrator. The orchestrator selects both workers. The brief uses `gapChecker` to look for gaps in the plan. A different model from the one writing or building usually catches more. Changes apply to future launches.
 
 ### After approval
 
-With isolated worktrees the builder and verifier start in parallel. In one checkout a verifier subagent records expectations before the build and audits afterward. A single agent follows the same order and labels the result self-review. The orchestrator audits the diff before reading the builder’s decision log. It batches product questions and escalates critical risks immediately.
+With isolated worktrees the builder and verifier start in parallel. In one checkout a verifier subagent records expectations before the build and audits afterward. A single agent follows the same order and labels the result self-review. The orchestrator audits the diff before reading the builder’s decision log. It batches product questions and escalates critical risks immediately. Before the PR opens, the verifier checks the built feature for gaps, so they are fixed before CI and Greptile run.
 
 To authorize publication too, say “Start each approved PR in its own T3 Code thread, push and open PRs, and address review feedback. Ask before merging.” After CI passes and Greptile scores the current head 5/5, the orchestrator reverifies and runs the debrief. Later fixes go through the same checks with a shorter review covering only changes.
 
 ### What the debrief contains
 
-The agent sends one stage per message and waits for your reply before the next.
+Small fixes without a brief get one short report. For features, the agent sends one stage per message and waits for your reply before the next.
 
-1. **What you may have missed**: edge cases, missing states (loading, empty, error), missing flows, and product questions nobody answered, each with why it matters and a concrete fix. You say which to build, or that you are fine.
+1. **What you may have missed**: edge cases, missing states (loading, empty, error), missing flows, and product questions nobody answered, each with why it matters and a concrete fix. You say which to build, or that you are fine. If gaps were checked in the brief and before the PR opened, this stage lists only new ones and suggests a follow-up PR unless the problem is serious.
 2. **Decisions and assumptions**: new and changed choices, with the main alternative and why it chose this one, and every assumption, marked verified or unverified. You just say "fine" or name the ones you disagree with; no reasons needed.
-3. **Change report**: summary, before → after, files changed, how it works, what was and wasn't tested, risks.
+3. **Change report**: summary, before → after, files changed, flow charts of what is checked and stored with differences from the plan, what was and wasn't tested, risks.
 4. **Quiz**: 5–8 questions about how the feature behaves — what happens when a request fails halfway, how the system makes sure something can't happen, why it was built this way. No questions about function or file names. Reply with your answers and the agent grades them.
+5. **Something new**: one idea that is new to you, then one bug to fix in a throwaway copy. Basic CRUD is skipped. Progress stays in a private `context/learning.md`.
 
 ## License
 

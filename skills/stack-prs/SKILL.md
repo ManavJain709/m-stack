@@ -11,11 +11,12 @@ Optimize for the human reviewing behaviour. A single PR is a valid plan.
 
 ## Hard rules
 
-- Do not create branches, commit, push, force-push, retarget PR bases, or open PRs until the user approves the plan. For a new feature, approval of the gist is not enough: each PR needs its own approval before work on it starts. Pushing waits until every slice has been reviewed locally.
+- Do not create branches, commit, push, force-push, retarget PR bases, or open PRs until the user approves the plan. For a new feature, approval of the gist is not enough: each PR needs its own approval before work on it starts. When splitting or restacking existing work, pushing waits until every slice has been reviewed locally. For a new feature, each approved PR can be pushed from its own thread once its own checks pass and the user has allowed pushing.
 - Never lose work. Before rewriting anything, save every current branch tip under `refs/backup/<feature>-<unix-ts>/<branch>`. Never delete backups or original branches unless the user asks.
 - Build in a scratch git worktree off the base. Never touch the user's checkout.
 - Stage only named files or hunks. No `git add .` / `git add -A`.
 - Force-push only with `--force-with-lease`, and only to branches of this stack.
+
 ## Choose review boundaries
 
 Aim for 3 to 5 PRs, however large the feature is. Fewer is fine. Every PR costs the user a review, so start with the fewest and split only when you must.
@@ -59,7 +60,7 @@ Inspect imports, runtime assumptions, migrations and deployment order before app
 
 ### 4. Propose the plan, then stop
 
-For a new feature without a diff, show only a gist: a numbered list with one line per PR in build order, and dependencies as "(needs 1)". Stories, assumptions and decisions follow one PR at a time, as in feature-brief. Skip the rest of this step.
+For a new feature without a diff, show only a gist: a numbered list with one line per PR in build order, and dependencies as "(needs 1)". Settle hard-to-undo architecture choices first. Stories, assumptions and decisions follow one PR at a time, as in feature-brief. Skip the rest of this step.
 
 For existing work to split or restack, show:
 - A Mermaid graph of the stack.

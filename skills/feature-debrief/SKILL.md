@@ -1,13 +1,13 @@
 ---
 name: feature-debrief
-description: After you finish building a feature, fix, or refactor, run this as a step-by-step debrief, one stage per message, waiting for the user each time - first what they missed in their request (with reasons) for them to accept or act on, then every decision and assumption you made for them to confirm, then a report on the change, and last a quiz that checks the user really understands what changed. Use it right after any non-trivial code change is done, and whenever the user says "feature debrief", "post feature review", "wrap up", "walk me through what you did", "what did you assume", "quiz me", or "make sure I understand this change", even if they don't name the skill.
+description: After you finish building a feature, fix, or refactor, run this as a step-by-step debrief, one stage per message, waiting for the user each time - first what they missed in their request (with reasons) for them to accept or act on, or only new gaps if these were checked earlier, then every decision and assumption you made for them to confirm, then a report on the change with flow charts, then a quiz that checks the user really understands what changed, and last one new idea to learn if the change has one. Small fixes get one short report instead. Use it right after any non-trivial code change is done, and whenever the user says "feature debrief", "post feature review", "wrap up", "walk me through what you did", "what did you assume", "quiz me", or "make sure I understand this change", even if they don't name the skill.
 ---
 
 # Feature debrief
 
 First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work. Include relevant product and feature tensions, corrections and trade-offs in the existing stages. Hand these to the feature owner for the post-merge retrospective. Do not promote lessons during PR review.
 
-You just built something. The user now owns code they did not write line by line. This debrief closes that gap in four stages, one at a time: what their request left out, what you decided for them, what changed, and then a check that they understand it.
+You just built something. The user now owns code they did not write line by line. This debrief closes that gap in stages, one at a time: what their request left out, what you decided for them, what changed, a check that they understand it, and one new idea to learn when there is one.
 
 Write for the person who will maintain this code, review the PR, or get paged about it. Be specific and honest. A review that says "everything went great" does not help them.
 
@@ -24,13 +24,30 @@ Do not write the review from memory. Look at what actually changed:
 
 If there is no diff and no feature in the conversation, say so and ask which change to review. Do not invent one.
 
-## Step 2: Run the debrief in four stages, one message each
+## Step 2: Choose the short report or the full debrief
+
+Use the **short report** for a small change: a bug fix, refactor or edit to one behaviour that had no feature brief. Send it in one message with no quiz:
+
+- **What changed:** before → after, in one or two lines, with a [flow chart](../feature-brief/flow-charts.md) only if a check or a write changed.
+- **Decisions and assumptions:** only ones the user might disagree with, and every unverified one.
+- **Checked:** what you ran, its result and what you did not run.
+- **Still open:** real gaps and every `manual_check_required` item, or "nothing".
+
+If a bug had a surprising cause, add one line offering [Something new](something-new.md).
+
+Use the **full debrief** when the change had a brief, when the user asks for it, or when even a small change affects permissions, privacy, money, stored data structure, or messages and other effects outside the app.
+
+## Step 3: Run the full debrief, one stage per message
 
 Do not send the whole debrief at once. Send one stage, end the message with its question, and stop. Move to the next stage only after the user replies. Do all of Step 1 before Stage 1, so every stage rests on the same facts.
 
 If the user asks to see everything at once, or says "skip" to a stage, do what they ask.
 
 ### Stage 1: What you may have missed
+
+**If gaps were already checked** in the brief and again before the PR opened, list only what is new since then: gaps caused by review fixes, and ones the earlier checks missed. Do not repeat accepted or declined gaps. If nothing is new and no item below needs attention, say so in one line and send Stage 2 in the same message. Suggest a follow-up PR for each new gap by default. Suggest changing this PR only for a serious problem, such as lost data, wrong permissions, a privacy leak, a money error or a broken main flow.
+
+**If either check did not happen**, do the full walkthrough below.
 
 Automatically include every `manual_check_required` item with story ID, missing check and consequence. Include triggered or uncertain reopening conditions from the audit.
 
@@ -55,7 +72,7 @@ End the message with: "Are you fine leaving these as they are? Reply with the nu
 
 When the user replies:
 
-- If they pick items to build, build them (or note them as follow-ups if they say so), then re-check the diff. Changes made here count in the later stages.
+- If they pick items to build, build them now, or note them as follow-ups if they agreed to that, then re-check the diff. Changes made here count in the later stages.
 - If they push back on an item, discuss it briefly.
 - Once they are fine, go to Stage 2.
 
@@ -86,7 +103,7 @@ Lead with failed or unverified stories, then link each remaining outcome to evid
 - **Summary**: two or three sentences on what the feature does now, in user terms.
 - **Before → after**: the behavior change, for the user and for the system.
 - **Files changed**: group them by area (API, database, mobile, web, shared, docs, tests). Give each file one line on its role. Link files by path.
-- **How it works**: the main flow in a few steps, from the user's action to the stored result. Name the key functions or procedures.
+- **How it works**: one [flow chart](../feature-brief/flow-charts.md) per action that changed, drawn from the final code: what is checked, what is stored and what happens later. Mark differences from the planned chart. Below it, link the key functions or procedures.
 - **Verification**: what you ran and its result, and what you did not run. Say "not run" plainly. Do not imply testing that did not happen.
 - **Risks and follow-ups**: what could break, what to watch after release, and what is left to do.
 
@@ -112,6 +129,10 @@ The quiz tests reasoning about behavior, not recall of code. The user should be 
 - After the last question, write: "Reply with your answers (for example `1: B, 2: …`) and I'll grade them."
 
 When the user replies with answers, grade each one as correct, partly correct, or wrong. Give the right answer and one line on why, explaining the behavior or decision behind it (you may name a file for reference, but grade on understanding of the logic, not on naming code). Finish with a score. For each wrong answer, say which stage of the debrief covers it. If they got most of them wrong, offer a short walkthrough of those parts.
+
+### Stage 5: Something new
+
+After grading, or if the user skips the quiz, follow [Something new](something-new.md). It teaches one idea that is new to the user and lets them fix one bug in a throwaway copy. Most changes have nothing new, so this is often one line at the end of the grading message.
 
 ## Tone and length
 

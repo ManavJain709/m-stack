@@ -15,7 +15,7 @@ def config(path):
         if not isinstance(data, dict) or not isinstance(data.get("models"), dict):
             raise ValueError("expected a models object")
         for role, model in data["models"].items():
-            if role not in ("orchestrator", "builder", "verifier"):
+            if role not in ("orchestrator", "builder", "verifier", "gapChecker"):
                 raise ValueError(f"unknown model role {role}")
             if not isinstance(model, str) or not model.strip():
                 raise ValueError(f"expected nonempty model ID for {role}")

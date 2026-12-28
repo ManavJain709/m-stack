@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
     config.parent.mkdir()
     config.write_text('{"models":{"builder":false}}')
     run(python, doctor, success=False)
-    config.write_text('{"models":{"builder":"example"}}')
+    config.write_text('{"models":{"builder":"example","gapChecker":"example"}}')
     run(python, doctor)
     alias = workspace / "alias"
     alias.symlink_to(workspace)
