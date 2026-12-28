@@ -5,7 +5,7 @@ description: Set up or refresh repository-specific Greptile engineering review r
 
 # Configure engineering review
 
-Inspect tracked architecture docs, project instructions, representative code, tests, CI and existing Greptile settings including legacy greptile.json and nested .greptile directories. Identify actual module boundaries, compatibility contracts and failure modes. Respect local-only instructions. Never publish private decision records or ignored docs as review context.
+Inspect tracked architecture docs, project instructions, representative code, tests, CI and existing Greptile settings including legacy greptile.json and nested .greptile directories. Identify actual module boundaries, compatibility contracts and failure modes. Respect local-only instructions. Keep product and feature philosophy local. Never turn preferences into mandatory engineering checks. Never publish private decision records or ignored docs as review context.
 
 Create or update a clearly delimited section between `<!-- mstack:engineering -->` and `<!-- /mstack:engineering -->` in root `.greptile/rules.md`. Preserve unrelated content and custom edits. On reruns reconcile in place and avoid duplicates. Use nested rules.md only for module-specific checks, accounting for inherited rules. Leave settings, triggers and scores alone. If legacy configuration would be displaced, explain the conflict before migrating. Use only tracked, accessible paths for references.
 

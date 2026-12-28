@@ -27,3 +27,30 @@ Run `python3 /path/to/scripts/decisions.py waitlist --active` for current entrie
 Optionally include `- Paths: src/waitlist/**/*.ts, tests/capacity.py`. Patterns are case-sensitive and relative to the repository root. Use slash separators, shell wildcards within a segment and a whole segment `**` for zero or more directories. Commas separate patterns.
 
 Run `python3 /path/to/scripts/decisions.py --matching src/waitlist/add.ts tests/capacity.py` to list active candidates across flows. A match prompts review of the reopening condition. It cannot establish that the condition holds. Keep searching by concept for untagged records and indirect effects.
+
+## Product and feature philosophy
+
+Alongside concrete decisions read approved guidance in the primary checkout under `context/philosophy/product.md` and `context/philosophy/feature-<flow>.md` for each affected business flow. Search related flows by concept. Missing files mean unknown guidance. Use the same helper with `--philosophy` for every read and append, for example:
+
+```sh
+python3 /path/to/scripts/decisions.py --philosophy product --active
+python3 /path/to/scripts/decisions.py --philosophy feature-waitlist --active
+```
+
+Apply the same privacy, single-owner, revision, refresh, replacement and handoff rules as decisions. Include both scopes' IDs and revisions in handoffs. Use the full history for retrospectives. Only append explicitly approved guidance with `--philosophy SCOPE --append REVISION`. Example format:
+
+```md
+## waitlist-p1 | 2026-12-26 | feature-waitlist
+- Kind: trade-off
+- Choice: Prefer keeping groups together when allocating seats.
+- Reason: Splitting a family can make attendance impractical.
+- Limits: Applies to requests submitted together.
+- Evidence: waitlist-001, PR 1, story S2
+- Source: User approved retrospective item 2 for PR 1
+- Reopen when: Guests can accept partial allocation.
+- Supersedes: none
+```
+
+Distinguish a principle (general aim), preference (usual default), trade-off (which goal wins under a constraint) and exception (bounded departure referencing a broader rule). Cite any related product ID in Evidence. Supersede only within a file. Never store inferred guidance as confirmed.
+
+Use guidance to critique a concrete flow. Explain the user impact, give a relevant precedent and recommend a choice. Distinguish genuine conflicts from scoped exceptions. Current explicit instructions govern the task. A different choice does not silently rewrite philosophy. Resolve only material ambiguity with the user and carry tensions into the retrospective. Keep inferred lessons in the working handoff until approved.

@@ -5,7 +5,7 @@ description: Plan 3 to 5 pull requests grouped by the job the user is doing, or 
 
 # Stack PRs
 
-First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work. Carry both levels of philosophy into the plan. Identify cross-flow tensions, preserve the complete feature scope and name one owner for the post-merge retrospective across all PRs.
 
 Optimize for the human reviewing behaviour. A single PR is a valid plan.
 

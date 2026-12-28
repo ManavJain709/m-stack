@@ -47,17 +47,18 @@ def main():
         print("Cannot resolve Git worktrees", error)
         return 1
     ok &= config(root / ".mstack/config.json")
-    folder = root / "context/decisions"
-    for part in (folder.parent, folder):
-        if part.is_symlink() or (part.exists() and not part.is_dir()):
-            print("Unsafe decision directory", part)
-            ok = False
-            break
-    else:
-        parent = next(p for p in (folder, folder.parent, root) if p.exists())
-        writable = os.access(parent, os.W_OK | os.X_OK)
-        print("Decision storage", "writable" if writable else "not writable", parent)
-        ok &= writable
+    for storage in ("decisions", "philosophy"):
+        folder = root / "context" / storage
+        for part in (folder.parent, folder):
+            if part.is_symlink() or (part.exists() and not part.is_dir()):
+                print("Unsafe decision directory", part)
+                ok = False
+                break
+        else:
+            parent = next(p for p in (folder, folder.parent, root) if p.exists())
+            writable = os.access(parent, os.W_OK | os.X_OK)
+            print(storage, "writable" if writable else "not writable", parent)
+            ok &= writable
     rules = root / ".greptile/rules.md"
     try:
         content = rules.read_text(encoding="utf-8")

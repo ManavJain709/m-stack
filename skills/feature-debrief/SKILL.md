@@ -5,7 +5,7 @@ description: After you finish building a feature, fix, or refactor, run this as 
 
 # Feature debrief
 
-First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work. Include relevant product and feature tensions, corrections and trade-offs in the existing stages. Hand these to the feature owner for the post-merge retrospective. Do not promote lessons during PR review.
 
 You just built something. The user now owns code they did not write line by line. This debrief closes that gap in four stages, one at a time: what their request left out, what you decided for them, what changed, and then a check that they understand it.
 

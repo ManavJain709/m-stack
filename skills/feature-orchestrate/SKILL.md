@@ -5,7 +5,7 @@ description: Coordinate a multi-part feature from approved stories through paral
 
 # Coordinate a feature
 
-First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work. Track both philosophy revisions, the original baseline, full PR list, final destination and one feature owner across threads. Give each worker relevant approved guidance. Have PR threads return corrections, tensions and merge evidence to that owner.
 
 Own the status and handoffs. Respect the requested stopping point. A plan, review or brief alone grants no permission to build or publish.
 
@@ -44,3 +44,5 @@ Route clear in-scope defects to the builder and recheck fixes with the verifier.
 2. After both gates pass, recheck the final integrated version with the verifier and audit changes since the previous pass yourself. A new head invalidates earlier approvals from automated checks. Repeat until evidence matches the current head.
 3. Run feature-debrief in this PR thread with the builder's explanation, settled decisions, review fixes, remaining risks and quiz. If debrief changes code, repeat corrections, review gates and final verification. Present only the delta and resume any unfinished stages.
 4. Stop before merge unless explicitly authorized. Confirm the reviewed head still matches. Report merge, deployment and live verification separately.
+
+5. When the feature owner confirms every in-scope change has reached the final target, run [feature-retrospective](../feature-retrospective/SKILL.md) once for the entire feature. If work stops earlier, include the pending trigger, scope, evidence and owner in the handoff. Resume on merge confirmation or a later request. Never assume a background watcher exists.

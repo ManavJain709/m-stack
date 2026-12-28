@@ -5,7 +5,7 @@ description: Log product decisions during implementation or independently discov
 
 # Find decisions that slipped into code
 
-First read the [shared decision protocol](records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+First read the [shared decision protocol](records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work. Compare observed choices with both philosophy levels. Flag unsupported generalizations, inconsistencies and possible exceptions separately from implementation defects.
 
 ## During implementation
 

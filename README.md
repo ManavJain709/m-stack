@@ -12,6 +12,7 @@ Review product behaviour across a feature, including the small choices made duri
 | [feature-assumptions](skills/feature-assumptions/SKILL.md) | Log decisions and independently reconstruct hidden behaviour from the diff. |
 | [feature-verify](skills/feature-verify/SKILL.md) | Match each claim to evidence and flag unverified outcomes. |
 | [feature-debrief](skills/feature-debrief/SKILL.md) | Review gaps, remaining choices, evidence and a quiz once per business flow. |
+| [feature-retrospective](skills/feature-retrospective/SKILL.md) | Compare the whole merged feature with prior thinking and propose lessons for approval. |
 | [stack-prs](skills/stack-prs/SKILL.md) | Plan 3 to 5 PRs grouped by the job the user is doing, or restack existing ones. |
 
 The workflow borrows stories from [Prompt Driven Development](https://github.com/promptdriven/pdd) and selective formal verification from [Proof-Driven Development Kit](https://github.com/githubnext/pdd-kit). Neither tool is bundled or required. Formal proof requires a supported verifier. Independent agents, PR monitoring and Greptile depend on your environment and permissions.
@@ -64,12 +65,15 @@ The skills trigger on their own: the brief for end-to-end features spanning prod
 /feature-assumptions audit the current diff
 /feature-verify check waitlist ordering and retries
 /feature-debrief
+/feature-retrospective
 /stack-prs break up this branch
 ```
 
 Say "skip" or "just build it" to skip the brief.
 
 ### Across threads and PRs
+
+The feature owner runs one retrospective when the last change reaches its final target. If the session ends before merge, resume with `/feature-retrospective` and the feature or PR list. There is no background service. The report compares earlier decisions with merged behaviour and calls out exceptions, contradictions and other flows worth revisiting. Only explicitly approved lessons enter `context/philosophy/product.md` or `context/philosophy/feature-<flow>.md`. Future briefs use both to challenge inconsistent choices. Install the skills together for shared references.
 
 Each workflow reads [shared decisions](skills/feature-assumptions/records.md) from the primary checkout’s `context/decisions/<feature>.md`. Linked worktrees share that file. Separate clones and remote agents need an explicit handoff for untracked records. Approved entries preserve the choice, reason, date, source and reopening conditions. The optional Python 3.9+ Unix helper serializes updates and rejects stale writes.
 

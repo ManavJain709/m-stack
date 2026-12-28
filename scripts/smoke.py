@@ -89,6 +89,21 @@ with tempfile.TemporaryDirectory() as tmp:
         "os.replace=Mock(side_effect=OSError('forced'));"
         f"runpy.run_path({str(helper)!r})", "flow", "--append", rev, data="x", success=False)
     assert list(folder.iterdir()) == [path] and rev in run(*cmd)
+    for scope in ("product", "feature-flow"):
+        guidance = [python, helper, "--philosophy", scope]
+        initial = run(*guidance, "--active").splitlines()[0].split()[-1]
+        item = entry("first").replace("| S1", "| " + scope) + (
+            "\n- Kind: principle\n- Reason: convenience\n- Limits: guests"
+            "\n- Evidence: flow-1\n- Source: approved item 1")
+        run(*guidance, "--append", initial, data=entry("bad"), success=False)
+        version = run(*guidance, "--append", initial, data=item).split()[-1]
+        replacement = item.replace("first", "second").replace("Supersedes: none", "Supersedes: first")
+        run(*guidance, "--append", initial, data=replacement, success=False)
+        run(*guidance, "--append", version, data=replacement)
+        assert "first seats" in run(*guidance) and "first seats" not in run(*guidance, "--active")
+        assert "second seats" in run(*guidance, "--active")
+    assert rev in run(*cmd) and "second seats" not in run(python, helper, "--matching", "src/a.py")
+    run(python, helper, "--philosophy", "flow", success=False)
     link = folder / "link.md"
     link.symlink_to(path)
     run(python, helper, "--matching", "src/a.py", success=False)
@@ -98,4 +113,4 @@ with tempfile.TemporaryDirectory() as tmp:
     run(*cmd, success=False)
     run(python, doctor, success=False)
     os.chdir(root)
-print("Manifest parity, decisions and doctor passed")
+print("Manifest parity, decisions, philosophy and doctor passed")

@@ -5,7 +5,7 @@ description: Verify approved stories and technical assumptions against implement
 
 # Verify behaviour
 
-First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work.
+First read the [shared decision protocol](../feature-assumptions/records.md) and applicable active decisions. Reuse settled choices within scope. Surface conflicts before proceeding with affected work. Read both levels of philosophy. Test approved behaviour independently. Report philosophical tensions separately from failed acceptance checks. A preference alone cannot fail a test.
 
 Pin the story revision, code version and environment. Derive expected results from the request, approved examples and established product behaviour before reading the author's tests. Flag conflicts instead of choosing quietly. Prefer an authorized independent reviewer. Identify self-review explicitly.
 

@@ -3,13 +3,13 @@
   "owner": {
     "name": "ManavJain709"
   },
-  "description": "Think a feature through before building it: a short brief, a small PR plan, then each PR's stories, assumptions and decisions one at a time.",
+  "description": "Plan, build and verify features. Review merged work against product and feature philosophy and carry approved lessons into future briefs.",
   "plugins": [
     {
       "name": "mstack",
       "source": "./",
-      "description": "Think a feature through before building it: a short brief, a small PR plan, then each PR's stories, assumptions and decisions one at a time.",
-      "version": "1.4.0",
+      "description": "Plan, build and verify features. Review merged work against product and feature philosophy and carry approved lessons into future briefs.",
+      "version": "1.5.0",
       "license": "MIT",
       "category": "productivity"
     }
